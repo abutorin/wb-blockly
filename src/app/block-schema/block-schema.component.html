@@ -1,0 +1,89 @@
+<p-splitter [style]="{ height: '100%' }" styleClass="mb-5" layout="vertical" [panelSizes]="[75, 25]"
+            (onResizeEnd)="resizeArea(undefined)" (onResizeStart)="resizeArea(undefined)">
+  <ng-template pTemplate>
+    <div class="full-size" style="display: flex; flex-flow: column nowrap">
+      <div
+        style="height: 50px; display: flex; flex-flow: row nowrap; align-items: center; justify-content: flex-start; padding: 0 20px">
+        <p-button class="btn" label="Загрузить" icon="pi pi-fw pi-folder-open"
+                  styleClass="p-button-sm p-button-outlined"
+                  (onClick)="fileInput.click()"></p-button>
+        <p-button class="btn" label="Сохранить" icon="pi pi-fw pi-save" styleClass="p-button-sm p-button-outlined"
+                  (onClick)="saveWorkspace()"></p-button>
+        <input type="file" (change)="loadWorkspace($event)" style="display: none;" #fileInput>
+
+        <div style="margin-left: auto">
+          <p-button class="btn" (click)="op.toggle($event)" label="Устройства" icon="pi pi-fw pi-sitemap"
+                    styleClass="p-button-sm p-button-text"></p-button>
+          <p-overlayPanel #op>
+            <div style="width: 700px">
+              <div style="margin: 10px 0">
+                <p-button label="Загрузить из mqtt" icon="pi pi-fw pi-folder-open"
+                          styleClass="p-button-sm p-button-outlined"
+                          (click)="mqttOptions.toggle($event)"></p-button>
+                <p-overlayPanel #mqttOptions>
+                  <div style="display: flex; flex-flow: row nowrap">
+                    <span class="p-float-label">
+                        <input pInputText type="text" inputId="mqtt_hostname" [(ngModel)]="mqtt_broker.options.hostname"
+                               class="mqtt_port">
+                        <label htmlFor="mqtt_hostname">Адрес</label>
+                    </span>
+                    <span class="p-float-label" style="margin-left: 5px">
+                      <p-inputNumber inputId="mqtt_port" [useGrouping]="false" [(ngModel)]="mqtt_broker.options.port"
+                                     class="mqtt_port"  [style]="{'width':'100px'}" [min]="0" [max]="65535"
+                                     [inputStyle]="{'width':'100%'}"> </p-inputNumber>
+                      <label htmlFor="mqtt_port">Порт</label>
+                  </span>
+                    <p-button class="btn" (click)="load_controls()" label="Загрузить"
+                              styleClass="p-button-sm p-button-outlined"></p-button>
+                  </div>
+                </p-overlayPanel>
+              </div>
+              <p-table [value]="controls" [scrollable]="true" scrollHeight="600px" styleClass="p-datatable-sm">
+                <ng-template pTemplate="header">
+                  <tr>
+                    <th style="width:3rem">Topic</th>
+                    <th style="width:3rem">Описание</th>
+                    <th style="width:50px"></th>
+                  </tr>
+                </ng-template>
+                <ng-template pTemplate="body" let-topic>
+                  <tr>
+                    <td>{{topic[1]}}</td>
+                    <td [pEditableColumn]="topic[0]" pEditableColumnField="[1]">
+                      <p-cellEditor>
+                        <ng-template pTemplate="input">
+                          <input pInputText class="p-inputtext-sm" [style]="{'width':'100%'}" type="text" [(ngModel)]="topic[0]" required/>
+                        </ng-template>
+                        <ng-template pTemplate="output">
+                          {{ topic[0] }}
+                        </ng-template>
+                      </p-cellEditor>
+                    </td>
+                    <td>
+                      <button pButton icon="pi pi-trash" class="p-button-sm p-button-rounded p-button-danger p-button-text" (click)="deleteTopic(topic)"></button>
+                    </td>
+                  </tr>
+                </ng-template>
+              </p-table>
+            </div>
+          </p-overlayPanel>
+        </div>
+      </div>
+      <div style="flex: 1; height:100%" #blocklyArea class="col flex align-items-center justify-content-center">
+        <div style="position: absolute" #blocklyDiv></div>
+      </div>
+    </div>
+  </ng-template>
+  <ng-template pTemplate>
+    <div class="full-size" style="display: flex; flex-flow: row nowrap">
+      <div style="display: flex; flex-flow: column nowrap;">
+        <p-button class="btn" icon="pi pi-download" styleClass="p-button-sm p-button-outlined" label="Скачать"
+                  (onClick)="save_to_file()"></p-button>
+        <p-button class="btn" icon="pi pi-copy" styleClass="p-button-sm p-button-outlined" label="В&nbsp;буфер"
+                  [ngxClipboard]="inputTarget" (onClick)="copy_code()"></p-button>
+      </div>
+      <textarea style="width: 100%; font-family:Consolas,Monaco,Lucida Console,Liberation Mono"
+                pInputTextarea [(ngModel)]="code" #inputTarget></textarea>
+    </div>
+  </ng-template>
+</p-splitter>

@@ -1,0 +1,20 @@
+#blocklyDiv {
+  height: 50%;
+  width: 100%;
+  position: absolute;
+  bottom: 0;
+}
+
+.btn{
+  margin: 5px;
+}
+
+.header{
+  height: 40px;
+  display: flex;
+  flex-flow: row nowrap;
+}
+
+.mqtt_port .p-input-number-input{
+  width:40px;
+}

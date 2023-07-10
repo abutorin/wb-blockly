@@ -1,0 +1,565 @@
+[
+  {
+    "type": "rule_changed",
+    "message0": "Правило %1 когда %2 %3",
+    "args0": [
+      {
+        "type": "field_input",
+        "name": "rule_name",
+        "text": "rule_"
+      },
+      {
+        "type": "input_value",
+        "name": "event",
+        "check": "event"
+      },
+      {
+        "type": "input_statement",
+        "name": "action",
+        "check": "action",
+        "align": "RIGHT"
+      }
+    ],
+    "colour": 230,
+    "tooltip": "Правило \"При изменении\"",
+    "helpUrl": ""
+  },
+  {
+    "type": "event",
+    "message0": "изменится %1",
+    "args0": [
+      {
+        "type": "input_value",
+        "name": "deviceControl",
+        "check": "deviceControl"
+      }
+    ],
+    "inputsInline": true,
+    "output": "event",
+    "colour": 165,
+    "tooltip": "Изменение значения параметра на устройстве",
+    "helpUrl": ""
+  },
+  {
+    "type": "event_with_delta",
+    "message0": "Изменится %1 на %2",
+    "args0": [
+      {
+        "type": "input_value",
+        "name": "deviceControl",
+        "check": "deviceControl"
+      },
+      {
+        "type": "field_number",
+        "name": "delta",
+        "value": 0.1,
+        "min": 0
+      }
+    ],
+    "inputsInline": true,
+    "output": "event",
+    "colour": 165,
+    "tooltip": "Изменение значения параметра на устройстве",
+    "helpUrl": ""
+  },
+  {
+    "type": "devicecontrol",
+    "message0": "%1",
+    "args0": [
+      {
+        "type": "field_label_serializable",
+        "name": "control_value",
+        "text": ""
+      }
+    ],
+    "output": "deviceControl",
+    "colour": 45,
+    "tooltip": "",
+    "helpUrl": "",
+    "extensions": ["dynamic_control_menu_extension"]
+  },
+  {
+    "type": "action_turn_on",
+    "message0": "Включить %1",
+    "args0": [
+      {
+        "type": "input_value",
+        "name": "deviceControl",
+        "check": "deviceControl"
+      }
+    ],
+    "inputsInline": true,
+    "previousStatement": "action",
+    "nextStatement": "action",
+    "colour": 180,
+    "tooltip": "",
+    "helpUrl": ""
+  },
+  {
+    "type": "action_turn_on_period",
+    "message0": "Включить %1 на %2 %3 %4",
+    "args0": [
+      {
+        "type": "input_value",
+        "name": "deviceControl",
+        "check": "deviceControl"
+      },
+      {
+        "type": "input_dummy"
+      },
+      {
+        "type": "input_value",
+        "name": "period",
+        "check": "Number"
+      },
+      {
+        "type": "field_dropdown",
+        "name": "period_units",
+        "options": [
+          [
+            "мсек.",
+            "ms"
+          ],
+          [
+            "сек.",
+            "sec"
+          ],
+          [
+            "мин.",
+            "min"
+          ]
+        ]
+      }
+    ],
+    "inputsInline": true,
+    "previousStatement": "action",
+    "nextStatement": "action",
+    "colour": 180,
+    "tooltip": "Установить значение топика на указанный период времени",
+    "helpUrl": ""
+  },
+  {
+    "type": "action_turn_off",
+    "message0": "Выключить %1",
+    "args0": [
+      {
+        "type": "input_value",
+        "name": "deviceControl",
+        "check": "deviceControl"
+      }
+    ],
+    "inputsInline": true,
+    "previousStatement": "action",
+    "nextStatement": "action",
+    "colour": 180,
+    "tooltip": "",
+    "helpUrl": ""
+  },
+  {
+    "type": "devicecontrol_set",
+    "message0": "%1 установить %2",
+    "args0": [
+      {
+        "type": "input_value",
+        "name": "deviceControl",
+        "check": "deviceControl"
+      },
+      {
+        "type": "input_value",
+        "name": "value"
+      }
+    ],
+    "inputsInline": true,
+    "previousStatement": null,
+    "nextStatement": null,
+    "colour": 165,
+    "tooltip": "Установка значения параметра на устройстве",
+    "helpUrl": ""
+  },
+  {
+    "type": "devicecontrol_get",
+    "message0": "Значение %1",
+    "args0": [
+      {
+        "type": "input_value",
+        "name": "deviceControl",
+        "check": "deviceControl"
+      }
+    ],
+    "inputsInline": true,
+    "output": "Number",
+    "colour": 165,
+    "tooltip": "Получение значения параметра на устройстве",
+    "helpUrl": ""
+  },
+  {
+    "type": "settimeout",
+    "message0": "Через %1 %2 %3 %4",
+    "args0": [
+      {
+        "type": "input_value",
+        "name": "period",
+        "check": "Number"
+      },
+      {
+        "type": "field_dropdown",
+        "name": "period_units",
+        "options": [
+          [
+            "мсек.",
+            "ms"
+          ],
+          [
+            "сек.",
+            "sec"
+          ],
+          [
+            "мин.",
+            "min"
+          ]
+        ]
+      },
+      {
+        "type": "input_dummy"
+      },
+      {
+        "type": "input_statement",
+        "name": "action",
+        "check": "action",
+        "align": "RIGHT"
+      }
+    ],
+    "inputsInline": true,
+    "previousStatement": "action",
+    "nextStatement": "action",
+    "colour": 230,
+    "tooltip": "Выполнить действие через указанный период",
+    "helpUrl": ""
+  },
+  {
+    "type": "virtualdevice",
+    "message0": "Виртуальное устройство %1 %2 Параметры %3",
+    "args0": [
+      {
+        "type": "field_input",
+        "name": "name",
+        "text": "my-virtual-device"
+      },
+      {
+        "type": "input_dummy"
+      },
+      {
+        "type": "input_statement",
+        "name": "params",
+        "check": "virtualDeviceParam"
+      }
+    ],
+    "colour": 345,
+    "tooltip": "Виртуальное устройство",
+    "helpUrl": ""
+  },
+  {
+    "type": "virtualdevicecontrolswitch",
+    "message0": "%1 переключатель %2 только для чтение %3 по умолчанию %4",
+    "args0": [
+      {
+        "type": "field_input",
+        "name": "name",
+        "text": "switch"
+      },
+      {
+        "type": "input_dummy"
+      },
+      {
+        "type": "field_checkbox",
+        "name": "readonly",
+        "checked": false
+      },
+      {
+        "type": "field_dropdown",
+        "name": "default",
+        "options": [
+          [
+            "выключен",
+            "turn_off"
+          ],
+          [
+            "включен",
+            "turn_on"
+          ]
+        ]
+      }
+    ],
+    "previousStatement": "virtualDeviceParam",
+    "nextStatement": "virtualDeviceParam",
+    "colour": 150,
+    "tooltip": "Параметр виртуального устройства типа \"Выключатель\"",
+    "helpUrl": ""
+  },
+  {
+    "type": "virtualdevicecontrolrange",
+    "message0": "%1 диапазон ед. изм. %2 от %3 до %4 %5 только для чтение %6 по умолчанию %7",
+    "args0": [
+      {
+        "type": "field_input",
+        "name": "name",
+        "text": "range"
+      },
+      {
+        "type": "field_dropdown",
+        "name": "units",
+        "options": [
+          [
+            "мм/ч",
+            "mm/h"
+          ],
+          [
+            "м/с",
+            "m/s"
+          ],
+          [
+            "Вт",
+            "W"
+          ],
+          [
+            "КВт",
+            "kWh"
+          ],
+          [
+            "В",
+            "V"
+          ],
+          [
+            "мВ",
+            "mV"
+          ],
+          [
+            "м³/ч",
+            "m^3/h"
+          ],
+          [
+            "м³",
+            "m^3"
+          ],
+          [
+            "Гкал./ч",
+            "Gcal/h"
+          ],
+          [
+            "кал.",
+            "cal"
+          ],
+          [
+            "Гкал.",
+            "Gcal"
+          ],
+          [
+            "Ом",
+            "Ohm"
+          ],
+          [
+            "мОм",
+            "mOhm"
+          ],
+          [
+            "атм.",
+            "bar"
+          ],
+          [
+            "мили атм.",
+            "mbar"
+          ],
+          [
+            "сек.",
+            "s"
+          ],
+          [
+            "мин.",
+            "min"
+          ],
+          [
+            "час",
+            "h"
+          ],
+          [
+            "метр",
+            "m"
+          ],
+          [
+            "грамм",
+            "g"
+          ],
+          [
+            "Кг",
+            "kg"
+          ],
+          [
+            "% отн. влж.",
+            "%, RH"
+          ],
+          [
+            "°C",
+            "deg C"
+          ],
+          [
+            "%",
+            "%"
+          ],
+          [
+            "ppm",
+            "ppm"
+          ],
+          [
+            "ppb",
+            "ppb"
+          ],
+          [
+            "А",
+            "A"
+          ],
+          [
+            "мА",
+            "mA"
+          ],
+          [
+            "° (градус)",
+            "deg"
+          ],
+          [
+            "рад.",
+            "rad"
+          ]
+        ]
+      },
+      {
+        "type": "field_number",
+        "name": "min",
+        "value": 0
+      },
+      {
+        "type": "field_number",
+        "name": "max",
+        "value": 1000
+      },
+      {
+        "type": "input_dummy"
+      },
+      {
+        "type": "field_checkbox",
+        "name": "readonly",
+        "checked": false
+      },
+      {
+        "type": "field_number",
+        "name": "default",
+        "value": 0
+      }
+    ],
+    "previousStatement": "virtualDeviceParam",
+    "nextStatement": "virtualDeviceParam",
+    "colour": 150,
+    "tooltip": "Параметр виртуального устройства типа \"диапазон\"",
+    "helpUrl": ""
+  },
+  {
+    "type": "virtualdevicecontrolrgb",
+    "message0": "%1 Цвет RGB %2 только для чтение %3 по умолчанию %4",
+    "args0": [
+      {
+        "type": "field_input",
+        "name": "name",
+        "text": "rgb"
+      },
+      {
+        "type": "input_dummy"
+      },
+      {
+        "type": "field_checkbox",
+        "name": "readonly",
+        "checked": false
+      },
+      {
+        "type": "field_colour",
+        "name": "default",
+        "colour": "#ff0000"
+      }
+    ],
+    "previousStatement": "virtualDeviceParam",
+    "nextStatement": "virtualDeviceParam",
+    "colour": 150,
+    "tooltip": "Параметр виртуального устройства типа \"Цвет RGB\"",
+    "helpUrl": ""
+  },
+  {
+    "type": "virtualdevicecontrolpushbutton",
+    "message0": "%1 кнопка без фиксации %2 только для чтение %3",
+    "args0": [
+      {
+        "type": "field_input",
+        "name": "name",
+        "text": "pushButton"
+      },
+      {
+        "type": "input_dummy"
+      },
+      {
+        "type": "field_checkbox",
+        "name": "readonly",
+        "checked": false
+      }
+    ],
+    "previousStatement": "virtualDeviceParam",
+    "nextStatement": "virtualDeviceParam",
+    "colour": 150,
+    "tooltip": "Параметр виртуального устройства типа \"Кнопка без фиксации\"",
+    "helpUrl": ""
+  },
+  {
+    "type": "logic_list_and",
+    "message0": "И %1",
+    "args0": [
+      {
+        "type": "input_statement",
+        "name": "items",
+        "check": "logic_list_item"
+      }
+    ],
+    "inputsInline": false,
+    "output": "Boolean",
+    "colour": 210,
+    "tooltip": "Список логических условий И",
+    "helpUrl": ""
+  },
+  {
+    "type": "logic_list_or",
+    "message0": "ИЛИ %1",
+    "args0": [
+      {
+        "type": "input_statement",
+        "name": "items",
+        "check": "logic_list_item"
+      }
+    ],
+    "inputsInline": false,
+    "output": "Boolean",
+    "colour": 210,
+    "tooltip": "Список логических условий ИЛИ",
+    "helpUrl": ""
+  },
+  {
+    "type": "logic_list_item",
+    "message0": "%1",
+    "args0": [
+      {
+        "type": "input_value",
+        "name": "condition",
+        "check": "Boolean"
+      }
+    ],
+    "previousStatement": "logic_list_item",
+    "nextStatement": "logic_list_item",
+    "colour": 210,
+    "tooltip": "",
+    "helpUrl": ""
+  }
+]
