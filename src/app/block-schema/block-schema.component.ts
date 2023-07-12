@@ -19,6 +19,7 @@ import {APP_BASE_HREF} from '@angular/common';
 Blockly.setLocale(Ru);
 
 declare function load_converters(javascriptGenerator: any): any;
+declare function add_extensions(module: any): any;
 
 enum MqttTargetState {
   undef= 0,
@@ -41,6 +42,7 @@ class MqttBrokerService {
     this.state = MqttTargetState.undef;
   }
 }
+
 
 
 @Component({
@@ -91,6 +93,7 @@ export class BlocklyComponent implements OnInit, AfterViewInit, OnDestroy {
 
     scriptElement.onload = () => {
       load_converters(javascriptGenerator);
+      add_extensions (Blockly);
       this.updateCode();
     };
 

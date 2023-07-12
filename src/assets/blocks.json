@@ -516,35 +516,45 @@
   },
   {
     "type": "logic_list_and",
-    "message0": "И %1",
+    "message0": "И %1 %2",
     "args0": [
       {
-        "type": "input_statement",
-        "name": "items",
-        "check": "logic_list_item"
+        "type": "input_value",
+        "name": "item1",
+        "check": "Boolean"
+      },
+      {
+        "type": "input_value",
+        "name": "item2",
+        "check": "Boolean"
       }
     ],
-    "inputsInline": false,
     "output": "Boolean",
     "colour": 210,
-    "tooltip": "Список логических условий И",
-    "helpUrl": ""
+    "tooltip": "Логическое И",
+    "helpUrl": "",
+    "mutator": "extendable_items"
   },
   {
     "type": "logic_list_or",
-    "message0": "ИЛИ %1",
+    "message0": "ИЛИ %1 %2",
     "args0": [
       {
-        "type": "input_statement",
-        "name": "items",
-        "check": "logic_list_item"
+        "type": "input_value",
+        "name": "item1",
+        "check": "Boolean"
+      },
+      {
+        "type": "input_value",
+        "name": "item2",
+        "check": "Boolean"
       }
     ],
-    "inputsInline": false,
     "output": "Boolean",
     "colour": 210,
-    "tooltip": "Список логических условий ИЛИ",
-    "helpUrl": ""
+    "tooltip": "Логическое ИЛИ",
+    "helpUrl": "",
+    "mutator": "extendable_items"
   },
   {
     "type": "logic_list_item",

@@ -12,6 +12,187 @@ function hexToRgb(hex) {
   } : null;
 }
 
+
+
+function add_extensions(module) {
+  function getExtraBlockState(block) {
+    // TODO: This is a dupe of the BlockChange.getExtraBlockState code, do we
+    //    want to make that public?
+    if (block.saveExtraState) {
+      const state = block.saveExtraState();
+      return state ? JSON.stringify(state) : '';
+    } else if (block.mutationToDom) {
+      const state = block.mutationToDom();
+      return state ? module.Xml.domToText(state) : '';
+    }
+    return '';
+  }
+
+  function createPlusField(args = undefined) {
+    const plus = new module.FieldImage(plusImage, 15, 15, undefined, onClickPlus_);
+    /**
+     * Untyped args passed to block.plus when the field is clicked.
+     * @type {?(Object|undefined)}
+     * @private
+     */
+    plus.args_ = args;
+    return plus;
+  }
+
+  function onClickPlus_(plusField) {
+    // TODO: This is a dupe of the mutator code, anyway to unify?
+    const block = plusField.getSourceBlock();
+
+    if (block.isInFlyout) {
+      return;
+    }
+
+    module.Events.setGroup(true);
+    const oldExtraState = getExtraBlockState(block);
+    block.plus(plusField.args_);
+    const newExtraState = getExtraBlockState(block);
+
+    if (oldExtraState != newExtraState) {
+      module.Events.fire(new module.Events.BlockChange(
+        block, 'mutation', null, oldExtraState, newExtraState));
+    }
+    module.Events.setGroup(false);
+  }
+
+  const plusImage =
+    'data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC' +
+    '9zdmciIHZlcnNpb249IjEuMSIgd2lkdGg9IjI0IiBoZWlnaHQ9IjI0Ij48cGF0aCBkPSJNMT' +
+    'ggMTBoLTR2LTRjMC0xLjEwNC0uODk2LTItMi0ycy0yIC44OTYtMiAybC4wNzEgNGgtNC4wNz' +
+    'FjLTEuMTA0IDAtMiAuODk2LTIgMnMuODk2IDIgMiAybDQuMDcxLS4wNzEtLjA3MSA0LjA3MW' +
+    'MwIDEuMTA0Ljg5NiAyIDIgMnMyLS44OTYgMi0ydi00LjA3MWw0IC4wNzFjMS4xMDQgMCAyLS' +
+    '44OTYgMi0ycy0uODk2LTItMi0yeiIgZmlsbD0id2hpdGUiIC8+PC9zdmc+Cg==';
+
+
+  function createMinusField(args = undefined) {
+    const minus = new module.FieldImage(minusImage, 15, 15, undefined, onClickMinus_);
+    minus.args_ = args;
+    return minus;
+  }
+
+  function onClickMinus_(minusField) {
+    // TODO: This is a dupe of the mutator code, anyway to unify?
+    const block = minusField.getSourceBlock();
+
+    if (block.isInFlyout) {
+      return;
+    }
+
+    module.Events.setGroup(true);
+    const oldExtraState = getExtraBlockState(block);
+    block.minus(minusField.args_);
+    const newExtraState = getExtraBlockState(block);
+
+    if (oldExtraState != newExtraState) {
+      module.Events.fire(new module.Events.BlockChange(
+        block, 'mutation', null, oldExtraState, newExtraState));
+    }
+    module.Events.setGroup(false);
+  }
+
+  const minusImage =
+    'data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAw' +
+    'MC9zdmciIHZlcnNpb249IjEuMSIgd2lkdGg9IjI0IiBoZWlnaHQ9IjI0Ij48cGF0aCBkPS' +
+    'JNMTggMTFoLTEyYy0xLjEwNCAwLTIgLjg5Ni0yIDJzLjg5NiAyIDIgMmgxMmMxLjEwNCAw' +
+    'IDItLjg5NiAyLTJzLS44OTYtMi0yLTJ6IiBmaWxsPSJ3aGl0ZSIgLz48L3N2Zz4K';
+
+  const listCreateMutator = {
+
+    itemCount_: 0,
+
+    mutationToDom: function() {
+      const container = module.utils.xml.createElement('mutation');
+      container.setAttribute('items', this.itemCount_);
+      return container;
+    },
+
+    domToMutation: function(xmlElement) {
+      const targetCount = parseInt(xmlElement.getAttribute('items'), 10);
+      this.updateShape_(targetCount);
+    },
+
+    saveExtraState: function() {
+      return {
+        'itemCount': this.itemCount_,
+      };
+    },
+
+    loadExtraState: function(state) {
+      this.updateShape_(state['itemCount']);
+    },
+
+    updateShape_: function(targetCount) {
+      while (this.itemCount_ < targetCount) {
+        this.addPart_();
+      }
+      while (this.itemCount_ > targetCount) {
+        this.removePart_();
+      }
+      this.updateMinus_();
+    },
+
+    plus: function() {
+      this.addPart_();
+      this.updateMinus_();
+    },
+
+    minus: function() {
+      if (this.itemCount_ == 0) {
+        return;
+      }
+      this.removePart_();
+      this.updateMinus_();
+    },
+
+    addPart_: function() {
+      this.itemCount_++;
+      const item_index = this.itemCount_ + 2;
+      this.appendValueInput('item' + item_index)
+        .setCheck("Boolean")
+        .setAlign(module.ALIGN_RIGHT);
+    },
+
+    removePart_: function() {
+      if (this.itemCount_ > 0)
+      {
+        const item_index = this.itemCount_ + 2;
+        this.removeInput('item' + item_index);
+      }
+      this.itemCount_--;
+    },
+
+    updateMinus_: function() {
+      const minusField = this.getField('MINUS');
+      var append = this.itemCount_>0;
+      if (minusField) {
+        append = false;
+        var removed = false;
+        for (let item_index = 3; item_index <= this.itemCount_ + 2 - 1; item_index++) {
+          const inputItem = this.getInput('item' + item_index);
+          removed = inputItem.removeField('MINUS', true);
+        }
+        append = append || removed;
+      }
+
+      if (append){
+        this.getInput('item'+(this.itemCount_+2)).insertFieldAt(0, createMinusField(), 'MINUS');
+      }
+    },
+  };
+
+   const listCreateHelper = function() {
+    this.getInput('item1').insertFieldAt(1, createPlusField(), 'PLUS');
+    this.updateShape_(0);
+  };
+
+  module.Extensions.registerMutator('extendable_items',
+    listCreateMutator, listCreateHelper);
+}
+
 function load_converters(codeGenerator) {
   codeGenerator.rule_values_virtual_constrols = [];
 
@@ -139,48 +320,30 @@ function load_converters(codeGenerator) {
   };
 
   codeGenerator['logic_list_and'] = function (block) {
-    var item_block = block.getInputTargetBlock('items');
-
-    const params_code = [];
-    var count = 0;
-
-    while (item_block){
-      count ++;
-      const item_condition = codeGenerator.valueToCode(item_block, 'condition', codeGenerator.ORDER_LOGICAL_AND);
-      params_code.push(item_condition);
-
-      item_block = item_block.getNextBlock();
+    const items_list = [];
+    for (let item_index = 1; item_index <= block.itemCount_+2; item_index++){
+      const item_code = codeGenerator.valueToCode(block, 'item'+item_index, codeGenerator.ORDER_LOGICAL_AND);
+      if (item_code) {
+        items_list.push(item_code);
+      }
     }
 
-    var code = params_code.join(' && ');
-    if (count>1){
-      code = '(' + code +')';
-    }
+    var code = items_list.join(' && ');
 
-    return [code,  codeGenerator.ORDER_LOGICAL_AND];
+    return [code, codeGenerator.ORDER_LOGICAL_AND];
   };
 
   codeGenerator['logic_list_or'] = function (block) {
-    var item_block = block.getInputTargetBlock('items');
-
-    const params_code = [];
-
-    var count = 0;
-
-    while (item_block){
-      count ++;
-      const item_condition = codeGenerator.valueToCode(item_block, 'condition', codeGenerator.ORDER_LOGICAL_OR);
-      params_code.push(item_condition);
-
-      item_block = item_block.getNextBlock();
+    const items_list = [];
+    for (let item_index = 1; item_index <= block.itemCount_+2; item_index++){
+      const item_code = codeGenerator.valueToCode(block, 'item'+item_index, codeGenerator.ORDER_LOGICAL_OR);
+      if (item_code) {
+        items_list.push(item_code);
+      }
     }
 
-    var code = params_code.join(' || ');
-     if (count>1){
-       code = '(' + code +')';
-     }
-
-    return [code,  codeGenerator.ORDER_LOGICAL_OR];
+    var code = items_list.join(' || ');
+    return [code, codeGenerator.ORDER_LOGICAL_OR];
   };
 
   codeGenerator['logic_list_item'] = function (block) {

@@ -142,15 +142,7 @@
         },
         {
           "kind": "block",
-          "type": "logic_list_and",
-          "inputs": {
-            "items": [
-              {
-                "type": "logic_list_item",
-                "kind": "block"
-              }
-              ]
-            }
+          "type": "logic_list_and"
         },
         {
           "kind": "block",
