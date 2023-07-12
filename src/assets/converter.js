@@ -185,7 +185,7 @@ function add_extensions(module) {
   };
 
    const listCreateHelper = function() {
-    this.getInput('item1').insertFieldAt(1, createPlusField(), 'PLUS');
+    this.getInput('item2').insertFieldAt(0, createPlusField(), 'PLUS');
     this.updateShape_(0);
   };
 
