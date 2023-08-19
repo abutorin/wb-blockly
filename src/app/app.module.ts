@@ -3,6 +3,7 @@ import { BrowserModule } from '@angular/platform-browser';
 
 import { AppComponent } from './app.component';
 import { BlocklyComponent } from './block-schema/block-schema.component';
+import { ManualPageComponent } from "./manual-page/manual-page.component";
 import { ButtonModule } from 'primeng/button';
 import { InputTextareaModule } from 'primeng/inputtextarea';
 import { FormsModule } from '@angular/forms';
@@ -22,11 +23,14 @@ import { InputTextModule } from 'primeng/inputtext';
 import { FileUploadModule } from 'primeng/fileupload';
 import { MqttModule } from 'ngx-mqtt';
 import { InputNumberModule } from 'primeng/inputnumber';
+import { AppRoutingModule } from './app-routing.module';
+
 
 @NgModule({
   declarations: [
     AppComponent,
     BlocklyComponent,
+    ManualPageComponent,
   ],
   imports: [
     BrowserModule,
@@ -47,10 +51,11 @@ import { InputNumberModule } from 'primeng/inputnumber';
     FileUploadModule,
     InputNumberModule,
     AccordionModule,
-    MqttModule.forRoot({connectOnCreate: false})
+    MqttModule.forRoot({connectOnCreate: false}),
+    AppRoutingModule
   ],
   providers: [MessageService],
   bootstrap: [AppComponent],
-  exports: [BlocklyComponent, ButtonModule]
+  exports: [BlocklyComponent, ManualPageComponent, ButtonModule]
 })
 export class AppModule { }

@@ -6,18 +6,24 @@
         style="height: 50px; display: flex; flex-flow: row nowrap; align-items: center; justify-content: flex-start; padding: 0 20px">
         <p-button class="btn" label="Загрузить" icon="pi pi-fw pi-folder-open"
                   styleClass="p-button-sm p-button-outlined"
-                  (onClick)="fileInput.click()"></p-button>
+                  (click)="fileInput.click()"></p-button>
         <p-button class="btn" label="Сохранить" icon="pi pi-fw pi-save" styleClass="p-button-sm p-button-outlined"
-                  (onClick)="saveWorkspace()"></p-button>
+                  (click)="saveWorkspace()"></p-button>
         <input type="file" (change)="loadWorkspace($event)" style="display: none;" #fileInput>
 
         <div style="margin-left: auto">
-          <p-button class="btn" (click)="op.toggle($event)" label="Устройства" icon="pi pi-fw pi-sitemap"
-                    styleClass="p-button-sm p-button-text"></p-button>
+          <p-button class="btn" label="Инструкция" icon="pi pi-fw pi-info-circle" styleClass="p-button-sm p-button-outlined"
+                    (click)="openManual()"></p-button>
+
+          <p-button class="btn" label="Устройства" icon="pi pi-fw pi-sitemap" styleClass="p-button-sm p-button-outlined"
+                    (click)="op.toggle($event)"></p-button>
           <p-overlayPanel #op>
             <div style="width: 700px">
               <div style="margin: 10px 0">
-                <p-button label="Загрузить из mqtt" icon="pi pi-fw pi-folder-open"
+                <p-button label="Добавить" icon="pi pi-fw pi-plus" class="btn"
+                          styleClass="p-button-sm p-button-outlined"
+                          (click)="addTopic()"></p-button>
+                <p-button label="Загрузить из mqtt" icon="pi pi-fw pi-folder-open" class="btn"
                           styleClass="p-button-sm p-button-outlined"
                           (click)="mqttOptions.toggle($event)"></p-button>
                 <p-overlayPanel #mqttOptions>
@@ -48,7 +54,16 @@
                 </ng-template>
                 <ng-template pTemplate="body" let-topic>
                   <tr>
-                    <td>{{topic[1]}}</td>
+                    <td [pEditableColumn]="topic[1]" pEditableColumnField="[0]">
+                      <p-cellEditor>
+                        <ng-template pTemplate="input">
+                          <input pInputText class="p-inputtext-sm" [style]="{'width':'100%'}" type="text" [(ngModel)]="topic[1]" required/>
+                        </ng-template>
+                        <ng-template pTemplate="output">
+                          {{ topic[1] }}
+                        </ng-template>
+                      </p-cellEditor>
+                      </td>
                     <td [pEditableColumn]="topic[0]" pEditableColumnField="[1]">
                       <p-cellEditor>
                         <ng-template pTemplate="input">

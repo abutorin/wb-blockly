@@ -283,7 +283,17 @@ export class BlocklyComponent implements OnInit, AfterViewInit, OnDestroy {
   }
 
   deleteTopic(topic: any): void{
-    this.controls = this.controls.filter((val) => val[0] !== topic[0])
+    this.controls = this.controls.filter((val) => val[1] !== topic[1])
   }
+
+  addTopic(): void{
+    this.controls.push(['device', 'device']);
+    console.log(this.controls);
+  }
+
+  openManual(){
+    window.open('/manual', "_blank")
+  }
+
 }
 
