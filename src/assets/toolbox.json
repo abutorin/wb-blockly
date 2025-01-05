@@ -37,6 +37,10 @@
         },
         {
           "kind": "block",
+          "type": "action_toggle"
+        },
+        {
+          "kind": "block",
           "type": "action_turn_on_period",
           "inputs": {
             "period": {

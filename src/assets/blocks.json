@@ -193,6 +193,23 @@
     "helpUrl": ""
   },
   {
+    "type": "action_toggle",
+    "message0": "Переключить %1",
+    "args0": [
+      {
+        "type": "input_value",
+        "name": "deviceControl",
+        "check": "deviceControl"
+      }
+    ],
+    "inputsInline": true,
+    "previousStatement": null,
+    "nextStatement": null,
+    "colour": 165,
+    "tooltip": "Переключить параметр на устройстве",
+    "helpUrl": ""
+  },
+  {
     "type": "settimeout",
     "message0": "Через %1 %2 %3 %4",
     "args0": [

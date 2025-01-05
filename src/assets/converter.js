@@ -245,6 +245,11 @@ function load_converters(codeGenerator) {
     return 'dev[' + device + ']=false;\n';
   };
 
+  codeGenerator['action_toggle'] = function (block) {
+    var device = codeGenerator.valueToCode(block, 'deviceControl', codeGenerator.ORDER_NONE);
+    return 'dev[' + device + ']=! dev[' + device + '];\n';
+  };
+
   codeGenerator['devicecontrol'] = function (block) {
     var control = block.getFieldValue('control');
     const code = '"' + control + '"';
@@ -305,7 +310,7 @@ function load_converters(codeGenerator) {
 
     const code = 'defineRule("' + text_rule_name + '", {\n' +
       '  ' + value_event + ',\n' +
-      '  then: function() {\n' +
+      '  then: function(newValue, devName, cellName) {\n' +
       '    ' + addPad(statements_action, 4) +
       '  }\n'+
       '});';
@@ -365,11 +370,13 @@ function load_converters(codeGenerator) {
     }
 
     if (codeGenerator.rule_values_virtual_constrols.length>0){
-      var virtual_device_code = 'defineVirtualDevice("rule_validation_values", {\n' +
-        '  title:  "rule_validation_values",\n' +
-        '  cells: {\n' +
+      var virtual_device_code = 'validation_device = getDevice("rule_validation_values");\n'+
+      'if (!validation_device) { \n'+
+        ' validation_device = defineVirtualDevice("rule_validation_values", {\n' +
+        '  title:  "rule_validation_values"});\n' +
+        '}\n' +
         '    '+ addPad(codeGenerator.rule_values_virtual_constrols.map(function(value, index, array){
-        var code = value+':{\n' +
+        var code = value+'validation_device.addControl("'+value+'",{\n' +
           '  type: "value",\n'+
           '  readonly: true,\n' +
           '  value: 0,\n'+
@@ -400,7 +407,8 @@ function load_converters(codeGenerator) {
       '  title:  "' + device_name + '",\n' +
       '  cells: {\n' +
       '    ' + addPad(params_code.join(',\n'), 4) + '\n' +
-      '};\n';
+      '  }' +
+      '});\n';
 
 
     return code;
@@ -430,7 +438,7 @@ function load_converters(codeGenerator) {
       '  title: "'+param_name+'",\n' +
       '  type: "range",\n' +
       '  value: ' + default_value+',\n' +
-      '  min: '+min_value+'.\n'+
+      '  min: '+min_value+',\n'+
       '  max: '+max_value+',\n'+
       '  units: "'+units+'",\n' +
       '  readonly: '+(checkbox_readonly ? 'true': 'false')+'\n'+

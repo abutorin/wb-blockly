@@ -24,6 +24,7 @@ import { FileUploadModule } from 'primeng/fileupload';
 import { MqttModule } from 'ngx-mqtt';
 import { InputNumberModule } from 'primeng/inputnumber';
 import { AppRoutingModule } from './app-routing.module';
+import { MarkdownModule } from 'ngx-markdown';
 
 
 @NgModule({
@@ -52,6 +53,7 @@ import { AppRoutingModule } from './app-routing.module';
     InputNumberModule,
     AccordionModule,
     MqttModule.forRoot({connectOnCreate: false}),
+    MarkdownModule.forRoot({ loader: HttpClient }),
     AppRoutingModule
   ],
   providers: [MessageService],
