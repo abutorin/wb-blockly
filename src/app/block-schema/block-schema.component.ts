@@ -43,7 +43,12 @@ class MqttBrokerService {
   }
 }
 
+class TopicItem{
+  public path: string='';
+  public description: string='';
+  public favorite: boolean=false;
 
+}
 
 @Component({
   selector: 'app-blockly',
@@ -61,7 +66,9 @@ export class BlocklyComponent implements OnInit, AfterViewInit, OnDestroy {
 
   public code = '';
 
-  public controls: Blockly.MenuOption[] = [];
+  // public controls: Blockly.MenuOption[] = [];
+
+  public topics: TopicItem[] =[];
 
   public workspace_file_name: string = 'rules.blockly';
 
@@ -107,9 +114,18 @@ export class BlocklyComponent implements OnInit, AfterViewInit, OnDestroy {
           this.inputList[0].setVisible(false);
 
           this.appendDummyInput().appendField(new Blockly.FieldDropdown(function (this: Blockly.FieldDropdown): Blockly.MenuOption[] {
-            if (blockComp.controls.length) {
-              // return blockComp.controls;
-              return [['Выберите топик', ''], ...blockComp.controls];
+            if (blockComp.topics.length) {
+              const sorted_items = blockComp.topics.sort((a: TopicItem,b: TopicItem)=>{
+                if (a.favorite &&  !b.favorite){
+                  return -1;
+                }
+                if (b.favorite && !a.favorite){
+                  return  1;
+                }
+                return a.path.localeCompare(b.path);
+              });
+              // @ts-ignore
+              return [['Выберите топик', ''], ...sorted_items.map((item)=> [item.description, item.path])];
             } else {
               return [['Выберите топик', '']];
             }
@@ -185,7 +201,7 @@ export class BlocklyComponent implements OnInit, AfterViewInit, OnDestroy {
 
   get_workspace_data(): any {
     const result = {
-      controls: this.controls,
+      topics: this.topics,
       blocks: Blockly.serialization.workspaces.save(this.workspace),
       mqtt_options: {
         hostname:this.mqtt_broker.options.hostname,
@@ -220,7 +236,25 @@ export class BlocklyComponent implements OnInit, AfterViewInit, OnDestroy {
       if (myReader.result) {
         const data = JSON.parse(myReader.result as string);
 
-        block_component.controls = data.controls;
+        block_component.topics.length = 0;
+
+        if (data.topics != undefined){
+          data.topics.forEach((data_item:TopicItem)=>{
+            const topic = new TopicItem();
+            topic.path = data_item.path;
+            topic.description = data_item.description;
+            topic.favorite = data_item.favorite;
+            block_component.topics.push(topic);
+          })
+        } else {
+          data.controls.forEach((data_item:[string, string])=>{
+            const topic = new TopicItem();
+            topic.path = data_item[1];
+            topic.description = data_item[0];
+            topic.favorite = false;
+            block_component.topics.push(topic);
+          })
+        }
 
         try {
           Blockly.serialization.workspaces.load(data.blocks, block_component.workspace);
@@ -260,9 +294,11 @@ export class BlocklyComponent implements OnInit, AfterViewInit, OnDestroy {
           if (p && p.groups) {
             const val = p.groups['device'] + '/' + p.groups['control'];
 
-            if (this.controls.findIndex(item => item[1] === val) === -1) {
-              this.controls.push([val, val]);
-              this.controls.sort((a, b) => a[1] > b[1] ? 1 : -1);
+            if (this.topics.findIndex(item => item.path === val) === -1) {
+              const topic = new TopicItem();
+              topic.path = val;
+              topic.description = val;
+              this.topics.push(topic);
             }
           }
 
@@ -283,12 +319,18 @@ export class BlocklyComponent implements OnInit, AfterViewInit, OnDestroy {
   }
 
   deleteTopic(topic: any): void{
-    this.controls = this.controls.filter((val) => val[1] !== topic[1])
+    this.topics = this.topics.filter((val) => val.path !== topic.path)
+  }
+
+  favoriteTopic(topic: TopicItem): void{
+    topic.favorite = !topic.favorite;
   }
 
   addTopic(): void{
-    this.controls.push(['device', 'device']);
-    console.log(this.controls);
+    const topic = new TopicItem();
+    topic.path = 'path_to_topic';
+    topic.description = 'Описание топика'
+    this.topics.push(topic);
   }
 
   openManual(){

@@ -44,9 +44,10 @@
                   </div>
                 </p-overlayPanel>
               </div>
-              <p-table [value]="controls" [scrollable]="true" scrollHeight="600px" styleClass="p-datatable-sm">
+              <p-table [value]="topics" [scrollable]="true" scrollHeight="600px" styleClass="p-datatable-sm">
                 <ng-template pTemplate="header">
                   <tr>
+                    <th style="width:50px"></th>
                     <th style="width:3rem">Topic</th>
                     <th style="width:3rem">Описание</th>
                     <th style="width:50px"></th>
@@ -54,23 +55,27 @@
                 </ng-template>
                 <ng-template pTemplate="body" let-topic>
                   <tr>
-                    <td [pEditableColumn]="topic[1]" pEditableColumnField="[0]">
+                    <td>
+                      <button *ngIf="topic.favorite" pButton icon="pi pi-star-fill" class="p-button-sm p-button-rounded p-button-text" (click)="favoriteTopic(topic)"></button>
+                      <button *ngIf="!topic.favorite" pButton icon="pi pi-star" class="p-button-sm p-button-rounded p-button-text" (click)="favoriteTopic(topic)"></button>
+                    </td>
+                    <td [pEditableColumn]="topic.path" pEditableColumnField="[0]">
                       <p-cellEditor>
                         <ng-template pTemplate="input">
-                          <input pInputText class="p-inputtext-sm" [style]="{'width':'100%'}" type="text" [(ngModel)]="topic[1]" required/>
+                          <input pInputText class="p-inputtext-sm" [style]="{'width':'100%'}" type="text" [(ngModel)]="topic.path" required/>
                         </ng-template>
                         <ng-template pTemplate="output">
-                          {{ topic[1] }}
+                          {{ topic.path }}
                         </ng-template>
                       </p-cellEditor>
                       </td>
-                    <td [pEditableColumn]="topic[0]" pEditableColumnField="[1]">
+                    <td [pEditableColumn]="topic.description" pEditableColumnField="[1]">
                       <p-cellEditor>
                         <ng-template pTemplate="input">
-                          <input pInputText class="p-inputtext-sm" [style]="{'width':'100%'}" type="text" [(ngModel)]="topic[0]" required/>
+                          <input pInputText class="p-inputtext-sm" [style]="{'width':'100%'}" type="text" [(ngModel)]="topic.description" required/>
                         </ng-template>
                         <ng-template pTemplate="output">
-                          {{ topic[0] }}
+                          {{ topic.description }}
                         </ng-template>
                       </p-cellEditor>
                     </td>
