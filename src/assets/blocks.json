@@ -25,6 +25,53 @@
     "helpUrl": ""
   },
   {
+    "type": "rule_cron",
+    "message0": "Правило %1 каждые %2 %3 %4 %5",
+    "args0": [
+      {
+        "type": "field_input",
+        "name": "rule_name",
+        "text": "rule_"
+      },
+      {
+        "type": "field_number",
+        "name": "period",
+        "value": 1,
+        "min": 1,
+        "max": 720
+      },
+      {
+        "type": "field_dropdown",
+        "name": "units",
+        "options": [
+          [
+            "сек",
+            "s"
+          ],
+          [
+            "мин",
+            "m"
+          ],
+          [
+            "час",
+            "h"
+          ]
+        ]
+      },
+      {
+        "type": "input_dummy"
+      },
+      {
+        "type": "input_statement",
+        "name": "action",
+        "align": "RIGHT"
+      }
+    ],
+    "colour": 230,
+    "tooltip": "Правило \"Регулярно\"",
+    "helpUrl": ""
+  },
+  {
     "type": "event",
     "message0": "изменится %1",
     "args0": [
@@ -60,6 +107,22 @@
     "output": "event",
     "colour": 165,
     "tooltip": "Изменение значения параметра на устройстве",
+    "helpUrl": ""
+  },
+  {
+    "type": "event_push_button",
+    "message0": "нажата кнопка %1",
+    "args0": [
+      {
+        "type": "input_value",
+        "name": "deviceControl",
+        "check": "deviceControl"
+      }
+    ],
+    "inputsInline": true,
+    "output": "event",
+    "colour": 165,
+    "tooltip": "Нажата кнопка виртуального устройства",
     "helpUrl": ""
   },
   {

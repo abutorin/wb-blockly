@@ -5,26 +5,24 @@
       <div
         style="height: 50px; display: flex; flex-flow: row nowrap; align-items: center; justify-content: flex-start; padding: 0 20px">
         <p-button class="btn" label="Загрузить" icon="pi pi-fw pi-folder-open"
-                  styleClass="p-button-sm p-button-outlined"
+                  [outlined]="true" size="small"
                   (click)="fileInput.click()"></p-button>
-        <p-button class="btn" label="Сохранить" icon="pi pi-fw pi-save" styleClass="p-button-sm p-button-outlined"
+        <p-button class="btn" label="Сохранить" icon="pi pi-fw pi-save" [outlined]="true" size="small"
                   (click)="saveWorkspace()"></p-button>
         <input type="file" (change)="loadWorkspace($event)" style="display: none;" #fileInput>
 
         <div style="margin-left: auto">
-          <p-button class="btn" label="Инструкция" icon="pi pi-fw pi-info-circle" styleClass="p-button-sm p-button-outlined"
+          <p-button class="btn" label="Инструкция" icon="pi pi-fw pi-info-circle" [outlined]="true" size="small"
                     (click)="openManual()"></p-button>
 
-          <p-button class="btn" label="Устройства" icon="pi pi-fw pi-sitemap" styleClass="p-button-sm p-button-outlined"
+          <p-button class="btn" label="Устройства" icon="pi pi-fw pi-sitemap" [outlined]="true" size="small"
                     (click)="op.toggle($event)"></p-button>
           <p-overlayPanel #op>
             <div style="width: 700px">
               <div style="margin: 10px 0">
-                <p-button label="Добавить" icon="pi pi-fw pi-plus" class="btn"
-                          styleClass="p-button-sm p-button-outlined"
+                <p-button label="Добавить" icon="pi pi-fw pi-plus" class="btn" [outlined]="true" size="small"
                           (click)="addTopic()"></p-button>
-                <p-button label="Загрузить из mqtt" icon="pi pi-fw pi-folder-open" class="btn"
-                          styleClass="p-button-sm p-button-outlined"
+                <p-button label="Загрузить из mqtt" icon="pi pi-fw pi-folder-open" class="btn" [outlined]="true" size="small"
                           (click)="mqttOptions.toggle($event)"></p-button>
                 <p-overlayPanel #mqttOptions>
                   <div style="display: flex; flex-flow: row nowrap">
@@ -56,8 +54,8 @@
                 <ng-template pTemplate="body" let-topic>
                   <tr>
                     <td>
-                      <button *ngIf="topic.favorite" pButton icon="pi pi-star-fill" class="p-button-sm p-button-rounded p-button-text" (click)="favoriteTopic(topic)"></button>
-                      <button *ngIf="!topic.favorite" pButton icon="pi pi-star" class="p-button-sm p-button-rounded p-button-text" (click)="favoriteTopic(topic)"></button>
+                      <button pButton [icon]="'pi '+(topic.favorite ? 'pi-star-fill' : 'pi-star')" class="p-button-sm p-button-rounded p-button-text" (click)="favoriteTopic(topic)"></button>
+<!--                      <button *ngIf="!topic.favorite" pButton icon="pi pi-star" class="p-button-sm p-button-rounded p-button-text" (click)="favoriteTopic(topic)"></button>-->
                     </td>
                     <td [pEditableColumn]="topic.path" pEditableColumnField="[0]">
                       <p-cellEditor>
@@ -97,9 +95,9 @@
   <ng-template pTemplate>
     <div class="full-size" style="display: flex; flex-flow: row nowrap">
       <div style="display: flex; flex-flow: column nowrap;">
-        <p-button class="btn" icon="pi pi-download" styleClass="p-button-sm p-button-outlined" label="Скачать"
+        <p-button class="btn" icon="pi pi-download" [outlined]="true" size="small" label="Скачать"
                   (onClick)="save_to_file()"></p-button>
-        <p-button class="btn" icon="pi pi-copy" styleClass="p-button-sm p-button-outlined" label="В&nbsp;буфер"
+        <p-button class="btn" icon="pi pi-copy" [outlined]="true" size="small" label="В&nbsp;буфер"
                   [ngxClipboard]="inputTarget" (onClick)="copy_code()"></p-button>
       </div>
       <textarea style="width: 100%; font-family:Consolas,Monaco,Lucida Console,Liberation Mono"

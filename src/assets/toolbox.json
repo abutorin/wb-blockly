@@ -11,11 +11,43 @@
         },
         {
           "kind": "block",
-          "type": "event"
+          "type": "rule_cron"
         },
         {
           "kind": "block",
-          "type": "event_with_delta"
+          "type": "event",
+          "inputs": {
+            "deviceControl":
+            {
+              "block": {
+                "type": "devicecontrol"
+              }
+            }
+          }
+        },
+        {
+          "kind": "block",
+          "type": "event_push_button",
+          "inputs": {
+            "deviceControl":
+            {
+              "block": {
+                "type": "devicecontrol"
+              }
+            }
+          }
+        },
+        {
+          "kind": "block",
+          "type": "event_with_delta",
+          "inputs": {
+            "deviceControl":
+            {
+              "block": {
+                "type": "devicecontrol"
+              }
+            }
+          }
         }
       ]
     },
@@ -29,15 +61,39 @@
         },
         {
           "kind": "block",
-          "type": "action_turn_on"
+          "type": "action_turn_on",
+          "inputs": {
+            "deviceControl":
+            {
+              "block": {
+                "type": "devicecontrol"
+              }
+            }
+          }
         },
         {
           "kind": "block",
-          "type": "action_turn_off"
+          "type": "action_turn_off",
+          "inputs": {
+            "deviceControl":
+            {
+              "block": {
+                "type": "devicecontrol"
+              }
+            }
+          }
         },
         {
           "kind": "block",
-          "type": "action_toggle"
+          "type": "action_toggle",
+          "inputs": {
+            "deviceControl":
+            {
+              "block": {
+                "type": "devicecontrol"
+              }
+            }
+          }
         },
         {
           "kind": "block",
@@ -61,11 +117,27 @@
         },
         {
           "kind": "block",
-          "type": "devicecontrol_set"
+          "type": "devicecontrol_set",
+          "inputs": {
+            "deviceControl":
+            {
+              "block": {
+                "type": "devicecontrol"
+              }
+            }
+          }
         },
         {
           "kind": "block",
-          "type": "devicecontrol_get"
+          "type": "devicecontrol_get",
+          "inputs": {
+            "deviceControl":
+            {
+              "block": {
+                "type": "devicecontrol"
+              }
+            }
+          }
         }
       ]
     },

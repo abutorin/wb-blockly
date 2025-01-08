@@ -195,16 +195,24 @@ function add_extensions(module) {
 
 function load_converters(codeGenerator) {
   codeGenerator.rule_values_virtual_constrols = [];
+  codeGenerator.timers = [];
 
   codeGenerator.old_init = codeGenerator.init;
   codeGenerator.init = function (workspace){
     codeGenerator.rule_values_virtual_constrols = [];
+    codeGenerator.timers = [];
     if (codeGenerator.old_init) {
       codeGenerator.old_init(workspace);
     };
   };
 
   codeGenerator['event'] = function (block) {
+    var deviceControl = codeGenerator.valueToCode(block, 'deviceControl', codeGenerator.ORDER_NONE);
+    const code = 'whenChanged: ' + deviceControl;
+    return [code, codeGenerator.ORDER_ATOMIC];
+  };
+
+  codeGenerator['event_push_button'] = function (block) {
     var deviceControl = codeGenerator.valueToCode(block, 'deviceControl', codeGenerator.ORDER_NONE);
     const code = 'whenChanged: ' + deviceControl;
     return [code, codeGenerator.ORDER_ATOMIC];
@@ -270,9 +278,9 @@ function load_converters(codeGenerator) {
       case 'min': period_value=period*1000*60; break;
     }
 
-    code = 'setTimeout(function (){\n' +
-      '  '+addPad(action_code,2)+'\n'+
-      '}, '+period_value+');\n';
+    codeGenerator.timers.push(action_code);
+
+    code = 'startTimer("timer_'+(codeGenerator.timers.length-1)+'", '+period_value+');\n';
 
     return code;
   };
@@ -304,6 +312,13 @@ function load_converters(codeGenerator) {
         '}\n';
 
       codeGenerator.rule_values_virtual_constrols.push(text_rule_name);
+    }
+    else if (event_block.type == 'event_push_button') {
+      const ticket = codeGenerator.valueToCode(event_block, 'deviceControl', codeGenerator.ORDER_NONE);
+
+      statements_action = 'if (dev[' + ticket + ']==1 || dev[' + ticket + ']==true) {\n' +
+        '' + addPad(action_code, 0) + '\n'+
+        '}\n';
     } else {
       statements_action = action_code;
     }
@@ -312,7 +327,30 @@ function load_converters(codeGenerator) {
       '  ' + value_event + ',\n' +
       '  then: function(newValue, devName, cellName) {\n' +
       '    ' + addPad(statements_action, 4) +
-      '  }\n'+
+      ' }\n'+
+      '});';
+
+    return code;
+  };
+
+  codeGenerator['rule_cron'] = function (block) {
+    var text_rule_name = block.getFieldValue('rule_name');
+    const units = block.getFieldValue('units');
+    const period = block.getFieldValue('period') || 1;
+
+    var statements_action = '';
+
+    const action_code = codeGenerator.statementToCode(block, 'action');
+
+    statements_action = action_code;
+
+    var duration = ''+period + units;
+
+    const code = 'defineRule("' + text_rule_name + '", {\n' +
+      '  when: cron("@every '+duration+'"),\n' +
+      '  then: function() {\n' +
+      '    ' + addPad(statements_action, 4) +
+      ' }\n'+
       '});';
 
     return code;
@@ -386,6 +424,21 @@ function load_converters(codeGenerator) {
         '  }\n'+
         '});';
       value = virtual_device_code +'\n'+value;
+    }
+
+    if (codeGenerator.timers.length>0){
+      var timers_code = '';
+      timers_code = codeGenerator.timers.map(function(value, index, array){
+        var code = 'defineRule("timer_'+index+'",{\n' +
+          '  when: function () {\n' +
+          '    return timers.timer_'+index+'.firing;\n' +
+          '  },\n' +
+          '  then: function () {' + addPad('\n'+value,2) + '\n' +
+          '  }\n' +
+          '});';
+        return code;
+      }).join('\n');
+      value = value + '\n'+timers_code;
     }
 
     return value;
