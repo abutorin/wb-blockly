@@ -193,14 +193,23 @@ function add_extensions(module) {
     listCreateMutator, listCreateHelper);
 }
 
+function hash_str(value){
+  var result = '';
+  for (let i = 0; i < value.length; i++) {
+    result+=''+value.charCodeAt(i);
+  }
+
+  return result;
+}
+
 function load_converters(codeGenerator) {
   codeGenerator.rule_values_virtual_constrols = [];
-  codeGenerator.timers = [];
+  codeGenerator.timers = {};
 
   codeGenerator.old_init = codeGenerator.init;
   codeGenerator.init = function (workspace){
     codeGenerator.rule_values_virtual_constrols = [];
-    codeGenerator.timers = [];
+    codeGenerator.timers = {};
     if (codeGenerator.old_init) {
       codeGenerator.old_init(workspace);
     };
@@ -278,9 +287,10 @@ function load_converters(codeGenerator) {
       case 'min': period_value=period*1000*60; break;
     }
 
-    codeGenerator.timers.push(action_code);
+    const timer_name = 'timer_'+hash_str(block.id);
+    codeGenerator.timers[timer_name]=action_code;
 
-    code = 'startTimer("timer_'+(codeGenerator.timers.length-1)+'", '+period_value+');\n';
+    code = 'startTimer("'+timer_name+'", '+period_value+');\n';
 
     return code;
   };
@@ -408,6 +418,7 @@ function load_converters(codeGenerator) {
     }
 
     if (codeGenerator.rule_values_virtual_constrols.length>0){
+
       var virtual_device_code = 'validation_device = getDevice("rule_validation_values");\n'+
       'if (!validation_device) { \n'+
         ' validation_device = defineVirtualDevice("rule_validation_values", {\n' +
@@ -426,20 +437,30 @@ function load_converters(codeGenerator) {
       value = virtual_device_code +'\n'+value;
     }
 
-    if (codeGenerator.timers.length>0){
-      var timers_code = '';
-      timers_code = codeGenerator.timers.map(function(value, index, array){
-        var code = 'defineRule("timer_'+index+'",{\n' +
-          '  when: function () {\n' +
-          '    return timers.timer_'+index+'.firing;\n' +
-          '  },\n' +
-          '  then: function () {' + addPad('\n'+value,2) + '\n' +
-          '  }\n' +
-          '});';
-        return code;
-      }).join('\n');
-      value = value + '\n'+timers_code;
+    for (const timer_name of Object.keys(codeGenerator.timers)){
+      const timer_code= 'defineRule("_'+timer_name+'",{\n' +
+        '  when: function () {\n' +
+        '    return timers.'+timer_name+'.firing;\n' +
+        '  },\n' +
+        '  then: function () {' + addPad('\n'+codeGenerator.timers[timer_name],2) + '\n' +
+        '  }\n' +
+        '});';
+      value = value + '\n'+timer_code;
     }
+    // if (codeGenerator.timers.length>0){
+    //   var timers_code = '';
+    //   timers_code = codeGenerator.timers.map(function(value, index, array){
+    //     var code = 'defineRule("timer_'+index+'",{\n' +
+    //       '  when: function () {\n' +
+    //       '    return timers.timer_'+index+'.firing;\n' +
+    //       '  },\n' +
+    //       '  then: function () {' + addPad('\n'+value,2) + '\n' +
+    //       '  }\n' +
+    //       '});';
+    //     return code;
+    //   }).join('\n');
+    //   value = value + '\n'+timers_code;
+    // }
 
     return value;
   }
@@ -490,6 +511,25 @@ function load_converters(codeGenerator) {
     const code = param_name+': {\n' +
       '  title: "'+param_name+'",\n' +
       '  type: "range",\n' +
+      '  value: ' + default_value+',\n' +
+      '  min: '+min_value+',\n'+
+      '  max: '+max_value+',\n'+
+      '  units: "'+units+'",\n' +
+      '  readonly: '+(checkbox_readonly ? 'true': 'false')+'\n'+
+      '}';
+    return code;
+  };
+  codeGenerator['virtualdevicecontrolvalue'] = function (block) {
+    const param_name = block.getFieldValue('name');
+    const default_value = block.getFieldValue('default') || 0;
+    const min_value = block.getFieldValue('min') || 0;
+    const max_value = block.getFieldValue('max') || 0;
+    const units = block.getFieldValue('units');
+    const checkbox_readonly = block.getFieldValue('readonly') === 'TRUE';
+
+    const code = param_name+': {\n' +
+      '  title: "'+param_name+'",\n' +
+      '  type: "value",\n' +
       '  value: ' + default_value+',\n' +
       '  min: '+min_value+',\n'+
       '  max: '+max_value+',\n'+

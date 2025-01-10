@@ -542,6 +542,171 @@
     "helpUrl": ""
   },
   {
+    "type": "virtualdevicecontrolvalue",
+    "message0": "%1 Значение ед. изм. %2 от %3 до %4 %5 только для чтение %6 по умолчанию %7",
+    "args0": [
+      {
+        "type": "field_input",
+        "name": "name",
+        "text": "value"
+      },
+      {
+        "type": "field_dropdown",
+        "name": "units",
+        "options": [
+          [
+            "мм/ч",
+            "mm/h"
+          ],
+          [
+            "м/с",
+            "m/s"
+          ],
+          [
+            "Вт",
+            "W"
+          ],
+          [
+            "кВт/ч",
+            "kWh"
+          ],
+          [
+            "В",
+            "V"
+          ],
+          [
+            "мВ",
+            "mV"
+          ],
+          [
+            "м³/ч",
+            "m^3/h"
+          ],
+          [
+            "м³",
+            "m^3"
+          ],
+          [
+            "Гкал./ч",
+            "Gcal/h"
+          ],
+          [
+            "кал.",
+            "cal"
+          ],
+          [
+            "Гкал.",
+            "Gcal"
+          ],
+          [
+            "Ом",
+            "Ohm"
+          ],
+          [
+            "мОм",
+            "mOhm"
+          ],
+          [
+            "атм.",
+            "bar"
+          ],
+          [
+            "мили атм.",
+            "mbar"
+          ],
+          [
+            "сек.",
+            "s"
+          ],
+          [
+            "мин.",
+            "min"
+          ],
+          [
+            "час",
+            "h"
+          ],
+          [
+            "метр",
+            "m"
+          ],
+          [
+            "грамм",
+            "g"
+          ],
+          [
+            "кг",
+            "kg"
+          ],
+          [
+            "% отн. влж.",
+            "%, RH"
+          ],
+          [
+            "°C",
+            "deg C"
+          ],
+          [
+            "%",
+            "%"
+          ],
+          [
+            "ppm",
+            "ppm"
+          ],
+          [
+            "ppb",
+            "ppb"
+          ],
+          [
+            "А",
+            "A"
+          ],
+          [
+            "мА",
+            "mA"
+          ],
+          [
+            "° (градус)",
+            "deg"
+          ],
+          [
+            "рад.",
+            "rad"
+          ]
+        ]
+      },
+      {
+        "type": "field_number",
+        "name": "min",
+        "value": 0
+      },
+      {
+        "type": "field_number",
+        "name": "max",
+        "value": 1000
+      },
+      {
+        "type": "input_dummy"
+      },
+      {
+        "type": "field_checkbox",
+        "name": "readonly",
+        "checked": false
+      },
+      {
+        "type": "field_number",
+        "name": "default",
+        "value": 0
+      }
+    ],
+    "previousStatement": "virtualDeviceParam",
+    "nextStatement": "virtualDeviceParam",
+    "colour": 150,
+    "tooltip": "Параметр виртуального устройства типа \"значение\"",
+    "helpUrl": ""
+  },
+  {
     "type": "virtualdevicecontrolrgb",
     "message0": "%1 Цвет RGB %2 только для чтение %3 по умолчанию %4",
     "args0": [

@@ -179,6 +179,10 @@
         },
         {
           "kind": "block",
+          "type": "virtualdevicecontrolvalue"
+        },
+        {
+          "kind": "block",
           "type": "virtualdevicecontrolrgb"
         },
         {
