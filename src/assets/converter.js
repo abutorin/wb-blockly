@@ -410,6 +410,12 @@ function load_converters(codeGenerator) {
     return [code, codeGenerator.ORDER_ATOMIC];
   };
 
+  codeGenerator['datetime_current'] = function (block) {
+    code = 'Date.now()';
+
+    return [code, codeGenerator.ORDER_NONE];
+  };
+
   codeGenerator.old_finish = codeGenerator.finish;
 
   codeGenerator.finish = function (value) {
@@ -495,6 +501,19 @@ function load_converters(codeGenerator) {
     const code = param_name+': {\n' +
       '  title: "'+param_name+'",\n' +
       '  type: "switch",\n' +
+      '  readonly: '+(checkbox_readonly ? 'true': 'false')+',\n'+
+      '  value: ' + default_value+'\n'+
+      '}';
+    return code;
+  };
+  codeGenerator['virtualdevicecontroltext'] = function (block) {
+    const param_name = block.getFieldValue('name');
+    const default_value = block.getFieldValue('default');
+    const checkbox_readonly = block.getFieldValue('readonly') === 'TRUE';
+
+    const code = param_name+': {\n' +
+      '  title: "'+param_name+'",\n' +
+      '  type: "text",\n' +
       '  readonly: '+(checkbox_readonly ? 'true': 'false')+',\n'+
       '  value: ' + default_value+'\n'+
       '}';

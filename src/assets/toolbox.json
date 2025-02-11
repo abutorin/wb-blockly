@@ -175,6 +175,10 @@
         },
         {
           "kind": "block",
+          "type": "virtualdevicecontroltext"
+        },
+        {
+          "kind": "block",
           "type": "virtualdevicecontrolrange"
         },
         {
@@ -360,6 +364,17 @@
         {
           "kind": "block",
           "type": "lists_sort"
+        }
+      ]
+    },
+    {
+      "kind": "category",
+      "name": "DateTime",
+      "colour": "#5b80a5",
+      "contents": [
+        {
+          "kind": "block",
+          "type": "datetime_current"
         }
       ]
     },

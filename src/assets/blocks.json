@@ -760,6 +760,30 @@
     "helpUrl": ""
   },
   {
+    "type": "virtualdevicecontroltext",
+    "message0": "%1 текст %2 только для чтение %3",
+    "args0": [
+      {
+        "type": "field_input",
+        "name": "name",
+        "text": "text"
+      },
+      {
+        "type": "input_dummy"
+      },
+      {
+        "type": "field_checkbox",
+        "name": "readonly",
+        "checked": false
+      }
+    ],
+    "previousStatement": "virtualDeviceParam",
+    "nextStatement": "virtualDeviceParam",
+    "colour": 150,
+    "tooltip": "Параметр виртуального устройства типа \"Текст\"",
+    "helpUrl": ""
+  },
+  {
     "type": "logic_list_and",
     "message0": "И %1 %2",
     "args0": [
@@ -814,6 +838,14 @@
     "previousStatement": "logic_list_item",
     "nextStatement": "logic_list_item",
     "colour": 210,
+    "tooltip": "",
+    "helpUrl": ""
+  },
+  {
+    "type": "datetime_current",
+    "message0": "текущее время",
+    "output": "Number",
+    "colour": 300,
     "tooltip": "",
     "helpUrl": ""
   }
