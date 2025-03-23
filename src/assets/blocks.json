@@ -250,12 +250,16 @@
       }
     ],
     "inputsInline": true,
-    "output": "Number",
+    "output":  [
+      "Boolean",
+      "String",
+      "Number"
+      ],
     "colour": 165,
     "tooltip": "Получение значения параметра на устройстве",
     "helpUrl": ""
   },
-  {
+    {
     "type": "action_toggle",
     "message0": "Переключить %1",
     "args0": [
@@ -844,6 +848,14 @@
   {
     "type": "datetime_current",
     "message0": "текущее время",
+    "output": "Number",
+    "colour": 300,
+    "tooltip": "",
+    "helpUrl": ""
+  },
+  {
+    "type": "datetime_current_sec",
+    "message0": "текущее время (сек.)",
     "output": "Number",
     "colour": 300,
     "tooltip": "",

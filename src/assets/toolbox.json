@@ -375,6 +375,10 @@
         {
           "kind": "block",
           "type": "datetime_current"
+        },
+        {
+          "kind": "block",
+          "type": "datetime_current_sec"
         }
       ]
     },

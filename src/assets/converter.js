@@ -416,6 +416,13 @@ function load_converters(codeGenerator) {
     return [code, codeGenerator.ORDER_NONE];
   };
 
+  codeGenerator['datetime_current_sec'] = function (block) {
+    code = 'Math.floor(Date.now()/1000)';
+
+    return [code, codeGenerator.ORDER_NONE];
+  };
+
+
   codeGenerator.old_finish = codeGenerator.finish;
 
   codeGenerator.finish = function (value) {
