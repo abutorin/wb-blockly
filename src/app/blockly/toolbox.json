@@ -1,0 +1,209 @@
+{
+  "kind": "categoryToolbox",
+  "contents": [
+    {
+      "kind": "category",
+      "name": "Правила",
+      "contents": []
+    },
+    {
+      "kind": "category",
+      "name": "Устройства",
+      "contents": []
+    },
+    {
+      "kind": "category",
+      "name": "Таймеры",
+      "contents": []
+    },
+    {
+      "kind": "category",
+      "name": "Виртуальные устройства",
+      "contents": []
+    },
+    {
+      "kind": "category",
+      "name": "Логика",
+      "colour": "#5b80a5",
+      "contents": [
+        {
+          "kind": "block",
+          "type": "controls_if"
+        },
+        {
+          "kind": "block",
+          "type": "logic_compare"
+        },
+        {
+          "kind": "block",
+          "type": "logic_negate"
+        },
+        {
+          "kind": "block",
+          "type": "logic_boolean"
+        },
+        {
+          "kind": "block",
+          "type": "logic_null"
+        },
+        {
+          "kind": "block",
+          "type": "logic_ternary"
+        }
+      ]
+    },
+    {
+      "kind": "category",
+      "name": "Циклы",
+      "colour": "#5ba55b",
+      "contents": [
+        {
+          "kind": "block",
+          "type": "controls_repeat_ext"
+        },
+        {
+          "kind": "block",
+          "type": "controls_whileUntil"
+        },
+        {
+          "kind": "block",
+          "type": "controls_for"
+        },
+        {
+          "kind": "block",
+          "type": "controls_forEach"
+        },
+        {
+          "kind": "block",
+          "type": "controls_flow_statements"
+        }
+      ]
+    },
+    {
+      "kind": "category",
+      "name": "Математика",
+      "colour": "#5b67a5",
+      "contents": [
+        {
+          "kind": "block",
+          "type": "math_number"
+        },
+        {
+          "kind": "block",
+          "type": "math_arithmetic"
+        },
+        {
+          "kind": "block",
+          "type": "math_single"
+        },
+        {
+          "kind": "block",
+          "type": "math_trig"
+        },
+        {
+          "kind": "block",
+          "type": "math_constant"
+        },
+        {
+          "kind": "block",
+          "type": "math_number_property"
+        },
+        {
+          "kind": "block",
+          "type": "math_round"
+        },
+        {
+          "kind": "block",
+          "type": "math_on_list"
+        },
+        {
+          "kind": "block",
+          "type": "math_modulo"
+        },
+        {
+          "kind": "block",
+          "type": "math_constrain"
+        },
+        {
+          "kind": "block",
+          "type": "math_random_int"
+        },
+        {
+          "kind": "block",
+          "type": "math_random_float"
+        }
+      ]
+    },
+    {
+      "kind": "category",
+      "name": "Списки",
+      "colour": "#745ba5",
+      "contents": [
+        {
+          "kind": "block",
+          "type": "lists_create_with"
+        },
+        {
+          "kind": "block",
+          "type": "lists_repeat"
+        },
+        {
+          "kind": "block",
+          "type": "lists_length"
+        },
+        {
+          "kind": "block",
+          "type": "lists_isEmpty"
+        },
+        {
+          "kind": "block",
+          "type": "lists_indexOf"
+        },
+        {
+          "kind": "block",
+          "type": "lists_getIndex"
+        },
+        {
+          "kind": "block",
+          "type": "lists_setIndex"
+        },
+        {
+          "kind": "block",
+          "type": "lists_getSublist"
+        },
+        {
+          "kind": "block",
+          "type": "lists_split"
+        },
+        {
+          "kind": "block",
+          "type": "lists_sort"
+        }
+      ]
+    },
+    {
+      "kind": "category",
+      "name": "Дата и время",
+      "colour": "#5b80a5",
+      "contents": []
+    },
+    {
+      "kind": "category",
+      "name": "Переменные",
+      "custom": "VARIABLE",
+      "contents": []
+    },
+    {
+      "kind": "category",
+      "name": "Функции",
+      "custom": "PROCEDURE",
+      "contents": []
+    },
+    {
+      "kind": "category",
+      "name": "JS-код",
+      "colour": "#a55b5b",
+      "contents": []
+    }
+  ]
+}

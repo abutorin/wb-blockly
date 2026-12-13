@@ -26,6 +26,7 @@ yarn-error.log
 !.vscode/tasks.json
 !.vscode/launch.json
 !.vscode/extensions.json
+!.vscode/mcp.json
 .history/*
 
 # Miscellaneous
@@ -37,6 +38,15 @@ yarn-error.log
 testem.log
 /typings
 
+__screenshots__/
+
 # System files
 .DS_Store
 Thumbs.db
+
+# Локальные примеры правил (не для репозитория)
+/rules-examples/
+/examples/toilet-fan.blockly
+
+# Локальная конфигурация MCP
+/.mcp.json

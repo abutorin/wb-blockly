@@ -1,0 +1,53 @@
+:host {
+  display: block;
+  height: 100%;
+  overflow: auto;
+  background: var(--wb-bg);
+}
+
+.manual {
+  max-width: 900px;
+  margin: 0 auto;
+  padding: 0 32px 48px;
+}
+
+.manual-nav {
+  padding: 16px 0;
+  position: sticky;
+  top: 0;
+  background: var(--wb-bg);
+}
+
+.manual-nav a {
+  color: var(--wb-accent);
+  text-decoration: none;
+}
+
+.manual-nav a:hover {
+  text-decoration: underline;
+}
+
+.manual-body {
+  padding: 16px 24px 32px;
+  background: var(--wb-panel);
+  border: 1px solid var(--wb-border);
+  border-radius: 10px;
+}
+
+.manual-body ::ng-deep img {
+  max-width: 100%;
+}
+
+.manual-body ::ng-deep pre {
+  overflow: auto;
+}
+
+.manual-body ::ng-deep table {
+  border-collapse: collapse;
+}
+
+.manual-body ::ng-deep td,
+.manual-body ::ng-deep th {
+  border: 1px solid var(--wb-border);
+  padding: 4px 8px;
+}

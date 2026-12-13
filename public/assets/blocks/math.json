@@ -1,0 +1,59 @@
+{
+  "apiVersion": 1,
+  "blocks": [
+    {
+      "type": "math_max",
+      "message0": "Максимум из %1 %2",
+      "args0": [
+        {
+          "type": "input_value",
+          "name": "item1",
+          "check": "Number"
+        },
+        {
+          "type": "input_value",
+          "name": "item2",
+          "check": "Number"
+        }
+      ],
+      "output": "Number",
+      "colour": 230,
+      "tooltip": "Наибольшее из подключённых значений (Math.max). Кнопка «+» добавляет ещё значение",
+      "mutator": "extendable_items"
+    },
+    {
+      "type": "math_min",
+      "message0": "Минимум из %1 %2",
+      "args0": [
+        {
+          "type": "input_value",
+          "name": "item1",
+          "check": "Number"
+        },
+        {
+          "type": "input_value",
+          "name": "item2",
+          "check": "Number"
+        }
+      ],
+      "output": "Number",
+      "colour": 230,
+      "tooltip": "Наименьшее из подключённых значений (Math.min). Кнопка «+» добавляет ещё значение",
+      "mutator": "extendable_items"
+    }
+  ],
+  "toolbox": {
+    "category": "Математика",
+    "colour": "#5b67a5",
+    "contents": [
+      {
+        "kind": "block",
+        "type": "math_max"
+      },
+      {
+        "kind": "block",
+        "type": "math_min"
+      }
+    ]
+  }
+}

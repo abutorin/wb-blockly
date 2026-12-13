@@ -1,25 +1,302 @@
-/* You can add global styles to this file, and also import other style files */
-@import "primeng/resources/themes/lara-light-blue/theme.css";
-@import "primeng/resources/primeng.css";
-@import "primeicons/primeicons.css";
-
-html, body {
-  margin: 0;
-  height: 100%;
-  min-height:100%;
-  width:100%;
-  min-width:100%;
+:root,
+:root[data-theme='light'] {
+  color-scheme: light;
+  /* Значения ниже — запасные. Если homeui доступен, переменные темы
+     подставляются из его CSS-файлов (см. src/app/theme.ts). */
+  --wb-bg: var(--background-color, #f6f8f6);
+  --wb-panel: var(--container-background, #ffffff);
+  --wb-border: var(--border-color, #e2e7e2);
+  --wb-text: var(--text-color, #111111);
+  --wb-muted: var(--gray-color, #6b7280);
+  --wb-accent: var(--primary-color, #5cb300);
+  --wb-accent-hover: var(--primary-color-hover, #68ca00);
+  --wb-danger: var(--danger-color, #dc3545);
+  --wb-hover: var(--background-accent-color, #eef2ee);
+  --wb-active-soft: var(--background-accent-color, #eef8e6);
+  --wb-input-bg: var(--input-background, #ffffff);
+  --wb-input-text: var(--input-color, #495057);
+  --wb-input-border: var(--input-border-color, #ced4da);
+  --wb-input-disabled: var(--input-background-disabled, #f1f1f1);
+  --wb-row-border: var(--border-color, #f1f1f1);
+  --wb-divider: var(--border-color, #d7dcdf);
+  --wb-divider-hover: var(--background-accent-color-hover, #c3cbc6);
+  --wb-code-bg: var(--background-accent-color, #fbfcfb);
+  --wb-badge-bg: var(--border-color, #e5e9e5);
+  --wb-muted-dot: var(--gray-color, #9aa4b2);
+  --wb-star: var(--gray-color, #b6bfcc);
+  --wb-star-active: var(--warn-color-hover, #f0a01e);
+  --wb-toast-bg: var(--tooltip-background, #1f2937);
+  --wb-toast-text: var(--tooltip-color, #ffffff);
+  --wb-danger-soft: #fdecee;
+  --wb-shadow: var(--container-box-shadow, 0 8px 24px rgb(15 23 42 / 25%));
 }
 
-.p-splitter-gutter{
-  height: 20px;
+:root[data-theme='bootstrap'] {
+  color-scheme: light;
+  --wb-accent: var(--primary-color, #337ab7);
+  --wb-accent-hover: var(--primary-color-hover, #2a679b);
+  --wb-active-soft: var(--background-accent-color, #eaf3fb);
+}
+
+:root[data-theme='dark'] {
+  color-scheme: dark;
+  --wb-bg: var(--background-color, #1c2236);
+  --wb-panel: var(--container-background, #272f4f);
+  --wb-border: var(--border-color, #323d65);
+  --wb-text: var(--text-color, #e1e8ec);
+  --wb-muted: var(--gray-color, #9897ac);
+  --wb-accent: var(--primary-color, #5d2ae4);
+  --wb-accent-hover: var(--primary-color-hover, #5018e1);
+  --wb-danger: var(--danger-color, #dc3545);
+  --wb-hover: var(--background-accent-color, #323d65);
+  --wb-active-soft: var(--background-accent-color, rgb(93 42 228 / 18%));
+  --wb-input-bg: var(--input-background, #323d65);
+  --wb-input-text: var(--input-color, #ffffff);
+  --wb-input-border: var(--input-border-color, #9897ac);
+  --wb-input-disabled: var(--input-background-disabled, #3f4452);
+  --wb-row-border: var(--border-color, #323d65);
+  --wb-divider: var(--border-color, #323d65);
+  --wb-divider-hover: var(--background-accent-color-hover, #3f4c78);
+  --wb-code-bg: var(--background-accent-color, #1e2640);
+  --wb-badge-bg: var(--border-color, #323d65);
+  --wb-muted-dot: var(--gray-color, #6b7392);
+  --wb-star: var(--gray-color, #9897ac);
+  --wb-star-active: var(--warn-color-hover, #eebc40);
+  --wb-toast-bg: var(--tooltip-background, #323d65);
+  --wb-toast-text: var(--tooltip-color, #e1e8ec);
+  --wb-danger-soft: rgb(220 53 69 / 18%);
+  --wb-shadow: var(--container-box-shadow, 0 8px 24px rgb(0 0 0 / 35%));
+}
+
+* {
+  box-sizing: border-box;
+}
+
+html,
+body {
+  height: 100%;
+  margin: 0;
 }
 
 body {
-  font-family: var(--font-family);
+  font-family: 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+  color: var(--wb-text);
+  background: var(--wb-bg);
 }
 
-.full-size {
+router-outlet {
+  display: none;
+}
+
+button,
+input,
+textarea {
+  font: inherit;
+  color: inherit;
+}
+
+.modal-backdrop {
+  position: fixed;
+  inset: 0;
+  background: rgb(15 23 42 / 40%);
+  z-index: 1000;
+}
+
+.modal {
+  position: fixed;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  width: min(560px, calc(100vw - 32px));
+  max-height: calc(100vh - 64px);
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  padding: 18px 20px;
+  background: var(--wb-panel);
+  border-radius: 10px;
+  box-shadow: 0 20px 60px rgb(15 23 42 / 30%);
+  z-index: 1001;
+}
+
+.modal h2 {
+  margin: 0;
+  font-size: 18px;
+}
+
+.modal-hint {
+  margin: 0;
+  font-size: 13px;
+  color: var(--wb-muted);
+}
+
+.modal-field {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  font-size: 12px;
+  color: var(--wb-muted);
+}
+
+.modal-field input {
+  padding: 6px 10px;
+  border: 1px solid var(--wb-input-border);
+  border-radius: 6px;
+  background: var(--wb-input-bg);
+  color: var(--wb-input-text);
+}
+
+.modal-error {
+  margin: 0;
+  padding: 8px 10px;
+  border-radius: 6px;
+  background: var(--wb-danger-soft);
+  color: var(--wb-danger);
+  font-size: 13px;
+}
+
+.modal-actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 8px;
+}
+
+.rule-list {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  overflow: auto;
+}
+
+.rule-item {
+  display: flex;
+  align-items: center;
+  gap: 8px;
   width: 100%;
-  height: 100%;
+  padding: 8px 10px;
+  border: 1px solid transparent;
+  border-radius: 6px;
+  background: transparent;
+  text-align: left;
+  cursor: pointer;
+}
+
+.rule-item:hover {
+  border-color: var(--wb-border);
+  background: var(--wb-hover);
+}
+
+.rule-item-name {
+  flex: 1;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.rule-badge {
+  padding: 1px 6px;
+  border-radius: 4px;
+  background: var(--wb-badge-bg);
+  color: var(--wb-muted);
+  font-size: 11px;
+}
+
+.rule-badge-error {
+  background: var(--wb-danger-soft);
+  color: var(--wb-danger);
+}
+
+.menu-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 1000;
+}
+
+.menu {
+  position: absolute;
+  top: calc(100% + 8px);
+  right: 0;
+  z-index: 1001;
+  min-width: 280px;
+  padding: 6px;
+  background: var(--wb-panel);
+  border: 1px solid var(--wb-border);
+  border-radius: 8px;
+  box-shadow: var(--wb-shadow);
+  color: var(--wb-text);
+}
+
+.menu-item {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  width: 100%;
+  padding: 8px 10px;
+  border: none;
+  border-radius: 6px;
+  background: transparent;
+  color: inherit;
+  font-size: 14px;
+  text-align: left;
+  cursor: pointer;
+}
+
+.menu-item:hover:not(:disabled) {
+  background: var(--wb-hover);
+}
+
+.menu-item:disabled {
+  opacity: 0.5;
+  cursor: default;
+}
+
+.menu-item app-icon {
+  color: var(--wb-muted);
+}
+
+.menu-item:hover:not(:disabled) app-icon {
+  color: var(--wb-accent);
+}
+
+.menu-item-check {
+  margin-left: auto;
+  color: var(--wb-accent);
+}
+
+.menu-separator {
+  height: 1px;
+  margin: 4px 6px;
+  background: var(--wb-border);
+}
+
+.menu-badge {
+  min-width: 20px;
+  margin-left: auto;
+  padding: 0 6px;
+  border-radius: 10px;
+  background: var(--wb-badge-bg);
+  color: var(--wb-muted);
+  font-size: 12px;
+  line-height: 18px;
+  text-align: center;
+}
+
+.menu-status {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 6px 10px 4px;
+  font-size: 12px;
+  color: var(--wb-muted);
+}
+
+.menu-status .dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--wb-muted-dot);
+}
+
+.menu-status-error .dot {
+  background: var(--wb-danger);
 }

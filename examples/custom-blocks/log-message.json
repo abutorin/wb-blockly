@@ -1,0 +1,30 @@
+{
+  "apiVersion": 1,
+  "blocks": [
+    {
+      "type": "custom_log",
+      "message0": "записать в лог %1",
+      "args0": [
+        {
+          "type": "input_value",
+          "name": "TEXT",
+          "check": ["String", "Number", "Boolean"]
+        }
+      ],
+      "previousStatement": null,
+      "nextStatement": null,
+      "colour": 210,
+      "tooltip": "Выводит значение в лог wb-rules"
+    }
+  ],
+  "toolbox": {
+    "category": "Мои блоки",
+    "colour": 210,
+    "contents": [
+      {
+        "kind": "block",
+        "type": "custom_log"
+      }
+    ]
+  }
+}

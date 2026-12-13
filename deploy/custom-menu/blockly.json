@@ -1,0 +1,13 @@
+[
+  {
+    "id": "wb-blockly",
+    "url": "/wb-blockly/",
+    "title": {
+      "en": "Blockly rules editor",
+      "ru": "Редактор правил Blockly"
+    },
+    "isExternal": true,
+    "openInNewTab": false,
+    "requiredRole": "operator"
+  }
+]

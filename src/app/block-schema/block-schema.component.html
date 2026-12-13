@@ -1,107 +1,259 @@
-<p-splitter [style]="{ height: '100%' }" styleClass="mb-5" layout="vertical" [panelSizes]="[75, 25]"
-            (onResizeEnd)="resizeArea(undefined)" (onResizeStart)="resizeArea(undefined)">
-  <ng-template pTemplate>
-    <div class="full-size" style="display: flex; flex-flow: column nowrap">
-      <div
-        style="height: 50px; display: flex; flex-flow: row nowrap; align-items: center; justify-content: flex-start; padding: 0 20px">
-        <p-button class="btn" label="Загрузить" icon="pi pi-fw pi-folder-open"
-                  [outlined]="true" size="small"
-                  (click)="fileInput.click()"></p-button>
-        <p-button class="btn" label="Сохранить" icon="pi pi-fw pi-save" [outlined]="true" size="small"
-                  (click)="saveWorkspace()"></p-button>
-        <input type="file" (change)="loadWorkspace($event)" style="display: none;" #fileInput>
+<div class="editor">
+  <header class="app-bar">
+    @if (homeUrl) {
+      <a class="app-bar-home" [href]="homeUrl" title="Вернуться в Home UI">
+        <span class="app-bar-arrow">←</span> Home UI
+      </a>
+      <span class="app-bar-divider"></span>
+    }
+    <span class="app-bar-title">Редактор правил Blockly</span>
+    @if (ruleName()) {
+      <span class="app-bar-rule" [title]="ruleName()">{{ ruleName() }}</span>
+    }
 
-        <div style="margin-left: auto">
-          <p-button class="btn" label="Инструкция" icon="pi pi-fw pi-info-circle" [outlined]="true" size="small"
-                    (click)="openManual()"></p-button>
+    <div class="app-bar-actions">
+      <button type="button" class="app-bar-menu-btn" [class.active]="menuOpen()"
+              [attr.aria-expanded]="menuOpen()" aria-haspopup="menu" title="Меню"
+              (click)="menuOpen.set(!menuOpen())">
+        <app-icon name="menu" />
+        <span>Меню</span>
+      </button>
 
-          <p-button class="btn" label="Устройства" icon="pi pi-fw pi-sitemap" [outlined]="true" size="small"
-                    (click)="op.toggle($event)"></p-button>
-          <p-overlayPanel #op>
-            <div style="width: 700px">
-              <div style="margin: 10px 0">
-                <p-button label="Добавить" icon="pi pi-fw pi-plus" class="btn" [outlined]="true" size="small"
-                          (click)="addTopic()"></p-button>
-                <p-button label="Загрузить из mqtt" icon="pi pi-fw pi-folder-open" class="btn" [outlined]="true" size="small"
-                          (click)="mqttOptions.toggle($event)"></p-button>
-                <p-overlayPanel #mqttOptions>
-                  <div style="display: flex; flex-flow: row nowrap">
-                    <span class="p-float-label">
-                        <input pInputText type="text" inputId="mqtt_hostname" [(ngModel)]="mqtt_broker.options.hostname"
-                               class="mqtt_port">
-                        <label htmlFor="mqtt_hostname">Адрес</label>
-                    </span>
-                    <span class="p-float-label" style="margin-left: 5px">
-                      <p-inputNumber inputId="mqtt_port" [useGrouping]="false" [(ngModel)]="mqtt_broker.options.port"
-                                     class="mqtt_port"  [style]="{'width':'100px'}" [min]="0" [max]="65535"
-                                     [inputStyle]="{'width':'100%'}"> </p-inputNumber>
-                      <label htmlFor="mqtt_port">Порт</label>
-                  </span>
-                    <p-button class="btn" (click)="load_controls()" label="Загрузить"
-                              styleClass="p-button-sm p-button-outlined"></p-button>
-                  </div>
-                </p-overlayPanel>
-              </div>
-              <p-table [value]="topics" [scrollable]="true" scrollHeight="600px" styleClass="p-datatable-sm">
-                <ng-template pTemplate="header">
-                  <tr>
-                    <th style="width:50px"></th>
-                    <th style="width:3rem">Topic</th>
-                    <th style="width:3rem">Описание</th>
-                    <th style="width:50px"></th>
-                  </tr>
-                </ng-template>
-                <ng-template pTemplate="body" let-topic>
-                  <tr>
-                    <td>
-                      <button pButton [icon]="'pi '+(topic.favorite ? 'pi-star-fill' : 'pi-star')" class="p-button-sm p-button-rounded p-button-text" (click)="favoriteTopic(topic)"></button>
-<!--                      <button *ngIf="!topic.favorite" pButton icon="pi pi-star" class="p-button-sm p-button-rounded p-button-text" (click)="favoriteTopic(topic)"></button>-->
-                    </td>
-                    <td [pEditableColumn]="topic.path" pEditableColumnField="[0]">
-                      <p-cellEditor>
-                        <ng-template pTemplate="input">
-                          <input pInputText class="p-inputtext-sm" [style]="{'width':'100%'}" type="text" [(ngModel)]="topic.path" required/>
-                        </ng-template>
-                        <ng-template pTemplate="output">
-                          {{ topic.path }}
-                        </ng-template>
-                      </p-cellEditor>
-                      </td>
-                    <td [pEditableColumn]="topic.description" pEditableColumnField="[1]">
-                      <p-cellEditor>
-                        <ng-template pTemplate="input">
-                          <input pInputText class="p-inputtext-sm" [style]="{'width':'100%'}" type="text" [(ngModel)]="topic.description" required/>
-                        </ng-template>
-                        <ng-template pTemplate="output">
-                          {{ topic.description }}
-                        </ng-template>
-                      </p-cellEditor>
-                    </td>
-                    <td>
-                      <button pButton icon="pi pi-trash" class="p-button-sm p-button-rounded p-button-danger p-button-text" (click)="deleteTopic(topic)"></button>
-                    </td>
-                  </tr>
-                </ng-template>
-              </p-table>
-            </div>
-          </p-overlayPanel>
+      @if (menuOpen()) {
+        <div class="menu-backdrop" (click)="menuOpen.set(false)"></div>
+        <div class="menu" role="menu">
+          <button type="button" class="menu-item" role="menuitem"
+                  title="Поддерживаются .blockly, .json и .js со схемой"
+                  (click)="menuOpen.set(false); fileInput.click()">
+            <app-icon name="folder" />
+            <span>Загрузить файл</span>
+          </button>
+          <button type="button" class="menu-item" role="menuitem"
+                  (click)="menuOpen.set(false); saveWorkspace()">
+            <app-icon name="download" />
+            <span>Скачать файл</span>
+          </button>
+
+          <div class="menu-separator"></div>
+
+          <button type="button" class="menu-item" role="menuitem"
+                  [disabled]="ruleBusy() || mqttStatus() !== 'connected'"
+                  (click)="menuOpen.set(false); openRulesDialog()">
+            <app-icon name="cloud-down" />
+            <span>Открыть с контроллера</span>
+          </button>
+          <button type="button" class="menu-item" role="menuitem"
+                  [disabled]="ruleBusy() || mqttStatus() !== 'connected'"
+                  (click)="menuOpen.set(false); saveOnController()">
+            <app-icon name="cloud-up" />
+            <span>Сохранить на контроллер</span>
+          </button>
+
+          <div class="menu-separator"></div>
+
+          <button type="button" class="menu-item" role="menuitem"
+                  (click)="menuOpen.set(false); toggleCode()">
+            <app-icon name="code" />
+            <span>Код</span>
+            @if (codeOpen()) {
+              <app-icon class="menu-item-check" name="check" />
+            }
+          </button>
+          <button type="button" class="menu-item" role="menuitem"
+                  (click)="menuOpen.set(false); devicesOpen.set(true)">
+            <app-icon name="devices" />
+            <span>Устройства</span>
+            <span class="menu-badge">{{ topics().length }}</span>
+          </button>
+          <button type="button" class="menu-item" role="menuitem"
+                  (click)="menuOpen.set(false); openManual()">
+            <app-icon name="help" />
+            <span>Инструкция</span>
+          </button>
+
+          <div class="menu-separator"></div>
+          <div class="menu-status" [class.menu-status-error]="mqttStatus() === 'error'">
+            <span class="dot"></span>{{ mqttStatusText() }}
+          </div>
         </div>
-      </div>
-      <div style="flex: 1; height:100%" #blocklyArea class="col flex align-items-center justify-content-center">
-        <div style="position: absolute" #blocklyDiv></div>
-      </div>
+      }
     </div>
-  </ng-template>
-  <ng-template pTemplate>
-    <div class="full-size" style="display: flex; flex-flow: row nowrap">
-      <div style="display: flex; flex-flow: column nowrap;">
-        <p-button class="btn" icon="pi pi-download" [outlined]="true" size="small" label="Скачать"
-                  (onClick)="save_to_file()"></p-button>
-        <p-button class="btn" icon="pi pi-copy" [outlined]="true" size="small" label="В&nbsp;буфер"
-                  [ngxClipboard]="inputTarget" (onClick)="copy_code()"></p-button>
+  </header>
+
+  <input #fileInput type="file" accept=".blockly,.json,.js,application/json"
+         class="hidden-file" (change)="loadWorkspace($event)">
+
+  @if (devicesOpen()) {
+    <div class="modal-backdrop" (click)="devicesOpen.set(false)"></div>
+    <section class="modal devices-modal" role="dialog" aria-modal="true" aria-label="Устройства и подключение">
+      <h2>
+        Устройства
+        <span class="badge">{{ topics().length }}</span>
+      </h2>
+
+      <div class="devices-toolbar">
+        <button type="button" class="btn" (click)="addTopic()">
+          <app-icon name="plus" [size]="16" />
+          <span>Добавить</span>
+        </button>
+
+        <span class="mqtt-status"
+              [class.mqtt-connected]="mqttStatus() === 'connected'"
+              [class.mqtt-error]="mqttStatus() === 'error'">
+          <span class="dot"></span>{{ mqttStatusText() }}
+        </span>
+
+        <details class="mqtt-settings">
+          <summary>Настройки подключения</summary>
+          <div class="mqtt-form">
+            <label class="field">
+              <span>Адрес</span>
+              <input type="text" name="mqtt_hostname" [disabled]="mqttStatus() === 'connecting'"
+                     [(ngModel)]="mqtt_broker.options.hostname">
+            </label>
+            <label class="field field-port">
+              <span>Порт</span>
+              <input type="number" name="mqtt_port" min="0" max="65535" [disabled]="mqttStatus() === 'connecting'"
+                     [(ngModel)]="mqtt_broker.options.port">
+            </label>
+            <label class="field field-port">
+              <span>Путь</span>
+              <input type="text" name="mqtt_path" [disabled]="mqttStatus() === 'connecting'"
+                     [(ngModel)]="mqtt_broker.options.path">
+            </label>
+            <button type="button" class="btn" [disabled]="mqttStatus() === 'connecting'"
+                    (click)="reconnectMqtt()">Подключиться</button>
+          </div>
+        </details>
       </div>
-      <textarea style="width: 100%; font-family:Consolas,Monaco,Lucida Console,Liberation Mono"
-                pInputTextarea [(ngModel)]="code" #inputTarget></textarea>
-    </div>
-  </ng-template>
-</p-splitter>
+
+      <div class="topics">
+        <table>
+          <thead>
+            <tr>
+              <th class="col-favorite"></th>
+              <th>Topic</th>
+              <th class="col-remove"></th>
+            </tr>
+          </thead>
+          <tbody>
+            @for (topic of topics(); track topic.path) {
+              <tr>
+                <td class="col-favorite">
+                  <button
+                    type="button"
+                    class="star"
+                    [class.star-active]="topic.favorite"
+                    [title]="topic.favorite ? 'Убрать из избранного' : 'Добавить в избранное'"
+                    (click)="favoriteTopic(topic)">{{ topic.favorite ? '★' : '☆' }}</button>
+                </td>
+                <td><input class="cell" type="text" [(ngModel)]="topic.path"></td>
+                <td class="col-remove">
+                  <button type="button" class="icon-btn" title="Удалить" (click)="deleteTopic(topic)">✕</button>
+                </td>
+              </tr>
+            } @empty {
+              <tr>
+                <td colspan="3" class="empty">
+                  @if (mqttStatus() === 'connected') {
+                    Список устройств пуст. Добавьте устройство вручную.
+                  } @else {
+                    Устройства появятся после подключения к mqtt или добавьте их вручную.
+                  }
+                </td>
+              </tr>
+            }
+          </tbody>
+        </table>
+      </div>
+
+      <div class="modal-actions">
+        <button type="button" class="btn" (click)="devicesOpen.set(false)">Закрыть</button>
+      </div>
+    </section>
+  }
+
+  <main class="workspace" #blocklyArea>
+    <div class="blockly-host" #blocklyDiv></div>
+  </main>
+
+  @if (codeOpen()) {
+    <div class="divider" (pointerdown)="startResize($event)" title="Потяните, чтобы изменить высоту панели кода"></div>
+
+    <section class="code-pane" [style.height.px]="codeHeight()">
+      <div class="code-actions">
+        <button type="button" class="btn" (click)="save_to_file()">
+          <app-icon name="download" [size]="16" />
+          <span>Скачать</span>
+        </button>
+        <button type="button" class="btn" (click)="copy_code()">
+          <app-icon name="copy" [size]="16" />
+          <span>В&nbsp;буфер</span>
+        </button>
+        <span class="code-hint">Сгенерированный код wb-rules</span>
+      </div>
+      <textarea class="code" spellcheck="false" [ngModel]="code()" (ngModelChange)="code.set($event)"></textarea>
+    </section>
+  }
+
+  @if (ruleDialog()) {
+    <div class="modal-backdrop" (click)="closeRuleDialog()"></div>
+    <section class="modal" role="dialog" aria-modal="true"
+             [attr.aria-label]="ruleDialog() === 'save' ? 'Сохранить правило' : 'Открыть правило'">
+      @if (ruleDialog() === 'save') {
+        <h2>Сохранить на контроллер</h2>
+        <p class="modal-hint">
+          Файл сохранится в <code>/etc/wb-rules</code> и сразу будет применён движком wb-rules.
+          Схема блоков хранится в конце файла в виде комментария.
+        </p>
+        <label class="modal-field">
+          <span>Имя файла</span>
+          <input type="text" [ngModel]="ruleNameInput()" (ngModelChange)="ruleNameInput.set($event)"
+                 (keydown.enter)="saveFromDialog()">
+        </label>
+        @if (ruleError()) {
+          <p class="modal-error">{{ ruleError() }}</p>
+        }
+        <div class="modal-actions">
+          <button type="button" class="btn" (click)="closeRuleDialog()">Отмена</button>
+          <button type="button" class="btn btn-primary" [disabled]="ruleBusy()" (click)="saveFromDialog()">
+            {{ ruleBusy() ? 'Сохранение…' : 'Сохранить' }}
+          </button>
+        </div>
+      } @else {
+        <h2>Открыть с контроллера</h2>
+        @if (ruleBusy()) {
+          <p class="modal-hint">Загрузка…</p>
+        } @else if (ruleList().length === 0) {
+          <p class="modal-hint">На контроллере нет файлов правил.</p>
+        } @else {
+          <ul class="rule-list">
+            @for (rule of ruleList(); track rule.virtualPath) {
+              <li>
+                <button type="button" class="rule-item" (click)="loadRuleFromController(rule.virtualPath)">
+                  <span class="rule-item-name">{{ rule.virtualPath }}</span>
+                  @if (!rule.enabled) {
+                    <span class="rule-badge">выключено</span>
+                  }
+                  @if (rule.error) {
+                    <span class="rule-badge rule-badge-error">ошибка</span>
+                  }
+                </button>
+              </li>
+            }
+          </ul>
+        }
+        @if (ruleError()) {
+          <p class="modal-error">{{ ruleError() }}</p>
+        }
+        <div class="modal-actions">
+          <button type="button" class="btn" (click)="closeRuleDialog()">Закрыть</button>
+        </div>
+      }
+    </section>
+  }
+
+  @if (toast()) {
+    <div class="toast">{{ toast() }}</div>
+  }
+</div>

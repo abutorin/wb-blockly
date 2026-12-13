@@ -1,0 +1,498 @@
+{
+  "apiVersion": 1,
+  "blocks": [
+    {
+      "type": "virtualdevice",
+      "message0": "Виртуальное устройство %1 %2 Параметры %3",
+      "args0": [
+        {
+          "type": "field_input",
+          "name": "name",
+          "text": "my-virtual-device"
+        },
+        {
+          "type": "input_dummy"
+        },
+        {
+          "type": "input_statement",
+          "name": "params",
+          "check": "virtualDeviceParam"
+        }
+      ],
+      "colour": 345,
+      "tooltip": "Виртуальное устройство"
+    },
+    {
+      "type": "virtualdevicecontrolswitch",
+      "message0": "%1 переключатель %2 только для чтения %3 по умолчанию %4",
+      "args0": [
+        {
+          "type": "field_input",
+          "name": "name",
+          "text": "switch"
+        },
+        {
+          "type": "input_dummy"
+        },
+        {
+          "type": "field_checkbox",
+          "name": "readonly",
+          "checked": false
+        },
+        {
+          "type": "field_dropdown",
+          "name": "default",
+          "options": [
+            [
+              "выключен",
+              "turn_off"
+            ],
+            [
+              "включен",
+              "turn_on"
+            ]
+          ]
+        }
+      ],
+      "previousStatement": "virtualDeviceParam",
+      "nextStatement": "virtualDeviceParam",
+      "colour": 150,
+      "tooltip": "Параметр виртуального устройства типа \"Выключатель\""
+    },
+    {
+      "type": "virtualdevicecontroltext",
+      "message0": "%1 текст %2 только для чтения %3",
+      "args0": [
+        {
+          "type": "field_input",
+          "name": "name",
+          "text": "text"
+        },
+        {
+          "type": "input_dummy"
+        },
+        {
+          "type": "field_checkbox",
+          "name": "readonly",
+          "checked": false
+        }
+      ],
+      "previousStatement": "virtualDeviceParam",
+      "nextStatement": "virtualDeviceParam",
+      "colour": 150,
+      "tooltip": "Параметр виртуального устройства типа \"Текст\""
+    },
+    {
+      "type": "virtualdevicecontrolrange",
+      "message0": "%1 диапазон ед. изм. %2 от %3 до %4 %5 только для чтения %6 по умолчанию %7",
+      "args0": [
+        {
+          "type": "field_input",
+          "name": "name",
+          "text": "range"
+        },
+        {
+          "type": "field_dropdown",
+          "name": "units",
+          "options": [
+            [
+              "мм/ч",
+              "mm/h"
+            ],
+            [
+              "м/с",
+              "m/s"
+            ],
+            [
+              "Вт",
+              "W"
+            ],
+            [
+              "кВт/ч",
+              "kWh"
+            ],
+            [
+              "В",
+              "V"
+            ],
+            [
+              "мВ",
+              "mV"
+            ],
+            [
+              "м³/ч",
+              "m^3/h"
+            ],
+            [
+              "м³",
+              "m^3"
+            ],
+            [
+              "Гкал./ч",
+              "Gcal/h"
+            ],
+            [
+              "кал.",
+              "cal"
+            ],
+            [
+              "Гкал.",
+              "Gcal"
+            ],
+            [
+              "Ом",
+              "Ohm"
+            ],
+            [
+              "мОм",
+              "mOhm"
+            ],
+            [
+              "атм.",
+              "bar"
+            ],
+            [
+              "мили атм.",
+              "mbar"
+            ],
+            [
+              "сек.",
+              "s"
+            ],
+            [
+              "мин.",
+              "min"
+            ],
+            [
+              "час",
+              "h"
+            ],
+            [
+              "метр",
+              "m"
+            ],
+            [
+              "грамм",
+              "g"
+            ],
+            [
+              "кг",
+              "kg"
+            ],
+            [
+              "% отн. влж.",
+              "%, RH"
+            ],
+            [
+              "°C",
+              "deg C"
+            ],
+            [
+              "%",
+              "%"
+            ],
+            [
+              "ppm",
+              "ppm"
+            ],
+            [
+              "ppb",
+              "ppb"
+            ],
+            [
+              "А",
+              "A"
+            ],
+            [
+              "мА",
+              "mA"
+            ],
+            [
+              "° (градус)",
+              "deg"
+            ],
+            [
+              "рад.",
+              "rad"
+            ]
+          ]
+        },
+        {
+          "type": "field_number",
+          "name": "min",
+          "value": 0
+        },
+        {
+          "type": "field_number",
+          "name": "max",
+          "value": 1000
+        },
+        {
+          "type": "input_dummy"
+        },
+        {
+          "type": "field_checkbox",
+          "name": "readonly",
+          "checked": false
+        },
+        {
+          "type": "field_number",
+          "name": "default",
+          "value": 0
+        }
+      ],
+      "previousStatement": "virtualDeviceParam",
+      "nextStatement": "virtualDeviceParam",
+      "colour": 150,
+      "tooltip": "Параметр виртуального устройства типа \"диапазон\""
+    },
+    {
+      "type": "virtualdevicecontrolvalue",
+      "message0": "%1 Значение ед. изм. %2 от %3 до %4 %5 только для чтения %6 по умолчанию %7",
+      "args0": [
+        {
+          "type": "field_input",
+          "name": "name",
+          "text": "value"
+        },
+        {
+          "type": "field_dropdown",
+          "name": "units",
+          "options": [
+            [
+              "мм/ч",
+              "mm/h"
+            ],
+            [
+              "м/с",
+              "m/s"
+            ],
+            [
+              "Вт",
+              "W"
+            ],
+            [
+              "кВт/ч",
+              "kWh"
+            ],
+            [
+              "В",
+              "V"
+            ],
+            [
+              "мВ",
+              "mV"
+            ],
+            [
+              "м³/ч",
+              "m^3/h"
+            ],
+            [
+              "м³",
+              "m^3"
+            ],
+            [
+              "Гкал./ч",
+              "Gcal/h"
+            ],
+            [
+              "кал.",
+              "cal"
+            ],
+            [
+              "Гкал.",
+              "Gcal"
+            ],
+            [
+              "Ом",
+              "Ohm"
+            ],
+            [
+              "мОм",
+              "mOhm"
+            ],
+            [
+              "атм.",
+              "bar"
+            ],
+            [
+              "мили атм.",
+              "mbar"
+            ],
+            [
+              "сек.",
+              "s"
+            ],
+            [
+              "мин.",
+              "min"
+            ],
+            [
+              "час",
+              "h"
+            ],
+            [
+              "метр",
+              "m"
+            ],
+            [
+              "грамм",
+              "g"
+            ],
+            [
+              "кг",
+              "kg"
+            ],
+            [
+              "% отн. влж.",
+              "%, RH"
+            ],
+            [
+              "°C",
+              "deg C"
+            ],
+            [
+              "%",
+              "%"
+            ],
+            [
+              "ppm",
+              "ppm"
+            ],
+            [
+              "ppb",
+              "ppb"
+            ],
+            [
+              "А",
+              "A"
+            ],
+            [
+              "мА",
+              "mA"
+            ],
+            [
+              "° (градус)",
+              "deg"
+            ],
+            [
+              "рад.",
+              "rad"
+            ]
+          ]
+        },
+        {
+          "type": "field_number",
+          "name": "min",
+          "value": 0
+        },
+        {
+          "type": "field_number",
+          "name": "max",
+          "value": 1000
+        },
+        {
+          "type": "input_dummy"
+        },
+        {
+          "type": "field_checkbox",
+          "name": "readonly",
+          "checked": false
+        },
+        {
+          "type": "field_number",
+          "name": "default",
+          "value": 0
+        }
+      ],
+      "previousStatement": "virtualDeviceParam",
+      "nextStatement": "virtualDeviceParam",
+      "colour": 150,
+      "tooltip": "Параметр виртуального устройства типа \"значение\""
+    },
+    {
+      "type": "virtualdevicecontrolrgb",
+      "message0": "%1 Цвет RGB %2 только для чтения %3 по умолчанию %4",
+      "args0": [
+        {
+          "type": "field_input",
+          "name": "name",
+          "text": "rgb"
+        },
+        {
+          "type": "input_dummy"
+        },
+        {
+          "type": "field_checkbox",
+          "name": "readonly",
+          "checked": false
+        },
+        {
+          "type": "field_input",
+          "name": "default",
+          "text": "#ff0000"
+        }
+      ],
+      "previousStatement": "virtualDeviceParam",
+      "nextStatement": "virtualDeviceParam",
+      "colour": 150,
+      "tooltip": "Параметр виртуального устройства типа \"Цвет RGB\""
+    },
+    {
+      "type": "virtualdevicecontrolpushbutton",
+      "message0": "%1 кнопка без фиксации %2 только для чтения %3",
+      "args0": [
+        {
+          "type": "field_input",
+          "name": "name",
+          "text": "pushButton"
+        },
+        {
+          "type": "input_dummy"
+        },
+        {
+          "type": "field_checkbox",
+          "name": "readonly",
+          "checked": false
+        }
+      ],
+      "previousStatement": "virtualDeviceParam",
+      "nextStatement": "virtualDeviceParam",
+      "colour": 150,
+      "tooltip": "Параметр виртуального устройства типа \"Кнопка без фиксации\""
+    }
+  ],
+  "toolbox": {
+    "category": "Виртуальные устройства",
+    "contents": [
+      {
+        "kind": "block",
+        "type": "virtualdevice"
+      },
+      {
+        "kind": "block",
+        "type": "virtualdevicecontrolswitch"
+      },
+      {
+        "kind": "block",
+        "type": "virtualdevicecontroltext"
+      },
+      {
+        "kind": "block",
+        "type": "virtualdevicecontrolrange"
+      },
+      {
+        "kind": "block",
+        "type": "virtualdevicecontrolvalue"
+      },
+      {
+        "kind": "block",
+        "type": "virtualdevicecontrolrgb"
+      },
+      {
+        "kind": "block",
+        "type": "virtualdevicecontrolpushbutton"
+      }
+    ]
+  }
+}

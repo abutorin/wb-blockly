@@ -1,0 +1,70 @@
+{
+  "apiVersion": 1,
+  "blocks": [
+    {
+      "type": "raw_statement",
+      "message0": "Код %1 %2",
+      "args0": [
+        {
+          "type": "field_code",
+          "name": "CODE",
+          "text": ""
+        },
+        {
+          "type": "field_image",
+          "name": "EDIT",
+          "src": "data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHdpZHRoPSIxNiIgaGVpZ2h0PSIxNiIgdmlld0JveD0iMCAwIDI0IDI0IiBmaWxsPSJub25lIiBzdHJva2U9IndoaXRlIiBzdHJva2Utd2lkdGg9IjIiIHN0cm9rZS1saW5lY2FwPSJyb3VuZCIgc3Ryb2tlLWxpbmVqb2luPSJyb3VuZCI+PHBhdGggZD0iTTEyIDIwaDkiLz48cGF0aCBkPSJNMTYuNSAzLjVhMi4xMiAyLjEyIDAgMCAxIDMgM0w3IDE5bC00IDEgMS00WiIvPjwvc3ZnPg==",
+          "width": 15,
+          "height": 15,
+          "alt": "Редактировать код"
+        }
+      ],
+      "previousStatement": "action",
+      "nextStatement": "action",
+      "colour": 20,
+      "tooltip": "Произвольный JavaScript. Вставляется в правило как есть и выполняется движком wb-rules (ECMAScript 5: без let, const, стрелочных функций и шаблонных строк). Полный код редактируется по кнопке или клику на превью.",
+      "extensions": [
+        "raw_code_button"
+      ]
+    },
+    {
+      "type": "raw_expression",
+      "message0": "JS-выражение %1 %2",
+      "args0": [
+        {
+          "type": "field_code",
+          "name": "CODE",
+          "text": ""
+        },
+        {
+          "type": "field_image",
+          "name": "EDIT",
+          "src": "data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHdpZHRoPSIxNiIgaGVpZ2h0PSIxNiIgdmlld0JveD0iMCAwIDI0IDI0IiBmaWxsPSJub25lIiBzdHJva2U9IndoaXRlIiBzdHJva2Utd2lkdGg9IjIiIHN0cm9rZS1saW5lY2FwPSJyb3VuZCIgc3Ryb2tlLWxpbmVqb2luPSJyb3VuZCI+PHBhdGggZD0iTTEyIDIwaDkiLz48cGF0aCBkPSJNMTYuNSAzLjVhMi4xMiAyLjEyIDAgMCAxIDMgM0w3IDE5bC00IDEgMS00WiIvPjwvc3ZnPg==",
+          "width": 15,
+          "height": 15,
+          "alt": "Редактировать выражение"
+        }
+      ],
+      "output": null,
+      "colour": 20,
+      "tooltip": "Произвольное JS-выражение, возвращает значение. Порядок операций неизвестен, поэтому в арифметике расставляйте скобки сами. Полный код редактируется по кнопке или клику на превью.",
+      "extensions": [
+        "raw_code_button"
+      ]
+    }
+  ],
+  "toolbox": {
+    "category": "JS-код",
+    "colour": 20,
+    "contents": [
+      {
+        "kind": "block",
+        "type": "raw_statement"
+      },
+      {
+        "kind": "block",
+        "type": "raw_expression"
+      }
+    ]
+  }
+}
