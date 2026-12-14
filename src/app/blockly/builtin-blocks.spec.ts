@@ -58,6 +58,7 @@ describe('built-in blocks', () => {
   it('ships every group with a manifest and a toolbox category', () => {
     expect(groups).toEqual([
       'rules',
+      'events',
       'devices',
       'timers',
       'virtual-devices',
@@ -68,6 +69,7 @@ describe('built-in blocks', () => {
     ]);
     expect(definitions.map((definition) => definition.toolbox.category)).toEqual([
       'Правила',
+      'События',
       'Устройства',
       'Таймеры',
       'Виртуальные устройства',
@@ -76,7 +78,7 @@ describe('built-in blocks', () => {
       'JS-код',
       'Математика',
     ]);
-    expect(allBlocks).toHaveLength(36);
+    expect(allBlocks).toHaveLength(48);
   });
 
   it('reads a device control value', () => {
@@ -716,6 +718,488 @@ describe('built-in blocks', () => {
 
       expect(code).not.toContain('__wb_timers_tick');
       expect(code).not.toContain('wb-blockly/timers');
+
+      workspace.dispose();
+    });
+  });
+
+  describe('complex events', () => {
+    function eventVariable(workspace: Blockly.Workspace, name: string) {
+      return workspace.getVariableMap().createVariable(name, 'event');
+    }
+
+    function attachEvent(
+      block: Blockly.Block,
+      variable: { getId(): string },
+    ): void {
+      (block.getField('EVENT') as Blockly.FieldVariable).setValue(
+        variable.getId(),
+      );
+    }
+
+    function duration(
+      workspace: Blockly.Workspace,
+      value: number,
+      units: string,
+    ): Blockly.Block {
+      const block = workspace.newBlock('event_duration');
+      block.setFieldValue(value, 'value');
+      block.setFieldValue(units, 'units');
+      return block;
+    }
+
+    interface StepOptions {
+      topic: string;
+      value?: boolean;
+      delta?: [number, number?];
+      timeout?: [number, string];
+    }
+
+    function step(
+      workspace: Blockly.Workspace,
+      options: StepOptions,
+    ): Blockly.Block {
+      const block = workspace.newBlock('event_step') as Blockly.Block & {
+        loadExtraState(state: unknown): void;
+      };
+
+      const control = workspace.newBlock('devicecontrol');
+      control.setFieldValue(options.topic, 'control');
+      block.getInput('topic')!.connection!.connect(control.outputConnection!);
+
+      const enabled: string[] = [];
+      if (options.value !== undefined) {
+        enabled.push('value');
+      }
+      if (options.delta) {
+        enabled.push('delta');
+      }
+      if (options.timeout) {
+        enabled.push('time');
+      }
+      block.loadExtraState({ options: enabled });
+
+      if (options.value !== undefined) {
+        const literal = workspace.newBlock('logic_boolean');
+        literal.setFieldValue(options.value ? 'TRUE' : 'FALSE', 'BOOL');
+        block.getInput('VALUE')!.connection!.connect(literal.outputConnection!);
+      }
+      if (options.delta) {
+        block.setFieldValue(options.delta[0], 'DELTA_MIN');
+        block.setFieldValue(options.delta[1] ?? 0, 'DELTA_MAX');
+      }
+      if (options.timeout) {
+        block
+          .getInput('TIMEOUT')!
+          .connection!.connect(
+            duration(workspace, options.timeout[0], options.timeout[1])
+              .outputConnection!,
+          );
+      }
+
+      return block;
+    }
+
+    function chain(blocks: Blockly.Block[]): Blockly.Block {
+      for (let index = 1; index < blocks.length; index++) {
+        blocks[index - 1].nextConnection!.connect(
+          blocks[index].previousConnection!,
+        );
+      }
+      return blocks[0];
+    }
+
+    function group(
+      workspace: Blockly.Workspace,
+      type: string,
+      ...items: Blockly.Block[]
+    ): Blockly.Block {
+      const block = workspace.newBlock(type);
+      block
+        .getInput('BODY')!
+        .connection!.connect(chain(items).previousConnection!);
+      return block;
+    }
+
+    function defineEvent(
+      workspace: Blockly.Workspace,
+      name: string,
+      body: Blockly.Block,
+    ): Blockly.Block {
+      const block = workspace.newBlock('event_define');
+      attachEvent(block, eventVariable(workspace, name));
+      block.getInput('BODY')!.connection!.connect(body.previousConnection!);
+      return block;
+    }
+
+    function ruleFor(
+      workspace: Blockly.Workspace,
+      name: string,
+      action: Blockly.Block,
+    ): Blockly.Block {
+      const rule = workspace.newBlock('rule_event');
+      attachEvent(
+        rule,
+        workspace
+          .getVariableMap()
+          .getVariablesOfType('event')
+          .find((variable) => variable.getName() === name)!,
+      );
+      rule.getInput('action')!.connection!.connect(action.previousConnection!);
+      return rule;
+    }
+
+    function toggleAction(
+      workspace: Blockly.Workspace,
+      topic: string,
+    ): Blockly.Block {
+      const action = workspace.newBlock('action_turn_on');
+      const control = workspace.newBlock('devicecontrol');
+      control.setFieldValue(topic, 'control');
+      action
+        .getInput('deviceControl')!
+        .connection!.connect(control.outputConnection!);
+      return action;
+    }
+
+    it('generates a sequence with a timed step and runs it', () => {
+      const workspace = new Blockly.Workspace();
+      defineEvent(
+        workspace,
+        'дверь',
+        group(
+          workspace,
+          'event_group_sequence',
+          step(workspace, { topic: 'туалет/дверь', value: false }),
+          step(workspace, {
+            topic: 'туалет/дверь',
+            value: true,
+            timeout: [1, 'm'],
+          }),
+        ),
+      );
+      ruleFor(workspace, 'дверь', toggleAction(workspace, 'туалет/свет'));
+
+      const code = javascriptGenerator.workspaceToCode(workspace);
+
+      expect(code).toContain('var __wbEvents = require("wb-blockly/events");');
+      expect(code).toContain(
+        '"event_dver": {title: "дверь", pattern: {k:"seq",items:' +
+          '[{k:"step",t:"туалет/дверь",hasV:true,v:false},' +
+          '{k:"step",t:"туалет/дверь",hasV:true,v:true,d:(1)*60}]}}',
+      );
+      expect(code).toContain('whenChanged: ["туалет/дверь"]');
+      expect(code).toContain(
+        '__wbEvents.handle("event_dver", devName + "/" + cellName, newValue);',
+      );
+      expect(code).toContain('function __wbEventFire_event_dver() {');
+      expect(code).toContain('__wbEvents.on(__wbEventHandlers);');
+      expect(code).toContain('dev["туалет/свет"]=true;');
+      expect(() => new Function(code)).not.toThrow();
+
+      workspace.dispose();
+    });
+
+    it('keeps the plain change step without options', () => {
+      const workspace = new Blockly.Workspace();
+      defineEvent(
+        workspace,
+        'дверь',
+        group(
+          workspace,
+          'event_group_sequence',
+          step(workspace, { topic: 'дверь/геркон' }),
+        ),
+      );
+
+      const code = javascriptGenerator.workspaceToCode(workspace);
+
+      expect(code).toContain('pattern: {k:"step",t:"дверь/геркон",hasV:false}');
+      expect(code).not.toContain('"seq"');
+
+      workspace.dispose();
+    });
+
+    it('adds the delta check to the step', () => {
+      const workspace = new Blockly.Workspace();
+      defineEvent(
+        workspace,
+        'температура',
+        step(workspace, { topic: 'датчик/температура', delta: [0.5, 2] }),
+      );
+
+      const code = javascriptGenerator.workspaceToCode(workspace);
+
+      expect(code).toContain(
+        'pattern: {k:"step",t:"датчик/температура",hasV:false,dMin:0.5,dMax:2}',
+      );
+
+      workspace.dispose();
+    });
+
+    it('checks a list of values', () => {
+      const workspace = new Blockly.Workspace();
+      const block = step(workspace, { topic: 'сценарий/режим' }) as Blockly.Block;
+      (block as unknown as { loadExtraState(state: unknown): void })
+        .loadExtraState({ options: ['value'] });
+
+      const list = workspace.newBlock('lists_create_with') as Blockly.Block & {
+        loadExtraState(state: unknown): void;
+      };
+      list.loadExtraState({ itemCount: 2 });
+      ['a', 'b'].forEach((text, index) => {
+        const item = workspace.newBlock('text');
+        item.setFieldValue(text, 'TEXT');
+        list
+          .getInput('ADD' + index)!
+          .connection!.connect(item.outputConnection!);
+      });
+      block.getInput('VALUE')!.connection!.connect(list.outputConnection!);
+
+      defineEvent(workspace, 'режим', block);
+
+      const code = javascriptGenerator.workspaceToCode(workspace);
+
+      expect(code).toContain("v:['a', 'b']");
+
+      workspace.dispose();
+    });
+
+    it('nests a set inside a sequence', () => {
+      const workspace = new Blockly.Workspace();
+      defineEvent(
+        workspace,
+        'вечер',
+        group(
+          workspace,
+          'event_group_sequence',
+          step(workspace, { topic: 'дверь/геркон', value: true }),
+          group(
+            workspace,
+            'event_group_unordered',
+            step(workspace, { topic: 'сценарий/вечер', value: true }),
+            step(workspace, { topic: 'сценарий/утро', value: true }),
+          ),
+        ),
+      );
+
+      const code = javascriptGenerator.workspaceToCode(workspace);
+
+      expect(code).toContain(
+        'pattern: {k:"seq",items:[{k:"step",t:"дверь/геркон",hasV:true,v:true},' +
+          '{k:"and",items:[{k:"step",t:"сценарий/вечер",hasV:true,v:true},' +
+          '{k:"step",t:"сценарий/утро",hasV:true,v:true}]}]}',
+      );
+      expect(code).toContain(
+        'whenChanged: ["дверь/геркон", "сценарий/вечер", "сценарий/утро"]',
+      );
+
+      workspace.dispose();
+    });
+
+    it('subscribes to the aliases used by the steps', () => {
+      const workspace = new Blockly.Workspace();
+      const alias = workspace.getVariableMap().createVariable('свет', 'topic');
+      const define = workspace.newBlock('topic_alias_define');
+      (define.getField('TOPIC') as Blockly.FieldVariable).setValue(
+        alias.getId(),
+      );
+      const control = workspace.newBlock('devicecontrol');
+      control.setFieldValue('туалет/свет', 'control');
+      define
+        .getInput('topic')!
+        .connection!.connect(control.outputConnection!);
+
+      const aliasStep = step(workspace, { topic: '@alias:свет' });
+      defineEvent(workspace, 'свет', aliasStep);
+
+      const code = javascriptGenerator.workspaceToCode(workspace);
+
+      // Словарь псевдонимов должен быть объявлен до шаблона события.
+      expect(code.indexOf('var __wbAliases')).toBeLessThan(
+        code.indexOf('__wbEvents.define'),
+      );
+      expect(code).toContain('whenChanged: [__wbAliases.svet]');
+      expect(code).toContain('{k:"step",t:__wbAliases.svet,hasV:false}');
+
+      workspace.dispose();
+    });
+
+    it('adds the entry check to the step', () => {
+      const workspace = new Blockly.Workspace();
+      const block = step(workspace, { topic: 'дверь/геркон', value: true });
+      (block as unknown as { loadExtraState(state: unknown): void })
+        .loadExtraState({ options: ['value', 'current'] });
+
+      defineEvent(workspace, 'дверь', block);
+
+      const code = javascriptGenerator.workspaceToCode(workspace);
+
+      expect(code).toContain(
+        '{k:"step",t:"дверь/геркон",hasV:true,v:true,cur:true}',
+      );
+
+      workspace.dispose();
+    });
+
+    it('switches step options with the mutator', () => {
+      const workspace = new Blockly.Workspace();
+      const block = workspace.newBlock('event_step') as Blockly.Block & {
+        compose(rootBlock: Blockly.Block): void;
+        decompose(target: Blockly.Workspace): Blockly.Block;
+        saveExtraState(): unknown;
+        loadExtraState(state: unknown): void;
+      };
+
+      expect(block.getInput('VALUE')).toBeNull();
+      expect(block.getInput('CHANGE_LABEL')).toBeDefined();
+
+      block.loadExtraState({ options: ['value', 'time'] });
+
+      expect(block.getInput('VALUE')).toBeDefined();
+      expect(block.getInput('TIMEOUT')).toBeDefined();
+      expect(block.getInput('CHANGE_LABEL')).toBeNull();
+      expect(block.saveExtraState()).toEqual({ options: ['value', 'time'] });
+
+      const container = workspace.newBlock('event_options_container');
+      const marker = workspace.newBlock('event_marker_delta');
+      container
+        .getInput('STACK')!
+        .connection!.connect(marker.previousConnection!);
+      block.compose(container);
+
+      expect(block.getInput('VALUE')).toBeNull();
+      expect(block.getInput('DELTA_LABEL')).toBeDefined();
+      expect(block.saveExtraState()).toEqual({ options: ['delta'] });
+
+      block.loadExtraState({ options: ['value', 'delta', 'time'] });
+      const built = block.decompose(new Blockly.Workspace());
+      expect(built.type).toBe('event_options_container');
+      expect(built.getInputTargetBlock('STACK')?.type).toBe(
+        'event_marker_value',
+      );
+
+      workspace.dispose();
+    });
+
+    it('runs the generated file against a stubbed rule engine', () => {
+      const workspace = new Blockly.Workspace();
+      defineEvent(
+        workspace,
+        'дверь',
+        group(
+          workspace,
+          'event_group_sequence',
+          step(workspace, { topic: 'дверь/геркон', value: false }),
+          step(workspace, {
+            topic: 'дверь/геркон',
+            value: true,
+            timeout: [1, 'm'],
+          }),
+        ),
+      );
+      ruleFor(workspace, 'дверь', toggleAction(workspace, 'туалет/свет'));
+
+      const code = javascriptGenerator.workspaceToCode(workspace);
+      workspace.dispose();
+
+      const dev: Record<string, unknown> = {};
+      const devices: Record<string, unknown> = {};
+      let clock = 1_700_000_000;
+      class FakeDate extends Date {
+        static override now(): number {
+          return clock * 1000;
+        }
+      }
+
+      const eventsModule: Record<string, unknown> = {};
+      new Function(
+        'exports',
+        'dev',
+        'getDevice',
+        'defineVirtualDevice',
+        'Date',
+        'require',
+        readFileSync(
+          resolve('public/assets/modules/wb-blockly/events.js'),
+          'utf8',
+        ),
+      )(
+        eventsModule,
+        dev,
+        (id: string) => devices[id] ?? null,
+        (id: string, definition: unknown) => {
+          devices[id] = definition;
+        },
+        FakeDate,
+        (name: string) => {
+          if (name === 'wb-blockly/vdev') {
+            return { ensure: () => undefined };
+          }
+          throw new Error('Неизвестный модуль: ' + name);
+        },
+      );
+
+      interface Rule {
+        whenChanged?: string[];
+        then: (value?: unknown, devName?: string, cellName?: string) => void;
+      }
+      const rules: Rule[] = [];
+      const defineRule = (_name: string, rule: Rule) => rules.push(rule);
+
+      new Function(
+        'require',
+        'dev',
+        'getDevice',
+        'defineVirtualDevice',
+        'defineRule',
+        'cron',
+        'log',
+        code,
+      )(
+        (name: string) => {
+          if (name === 'wb-blockly/events') {
+            return eventsModule;
+          }
+          throw new Error('Неизвестный модуль: ' + name);
+        },
+        dev,
+        (id: string) => devices[id] ?? null,
+        (id: string, definition: unknown) => {
+          devices[id] = definition;
+        },
+        defineRule,
+        () => ({}),
+        () => undefined,
+      );
+
+      function change(topic: string, value: unknown): void {
+        for (const rule of rules) {
+          if (rule.whenChanged?.includes(topic)) {
+            const [device, ...rest] = topic.split('/');
+            rule.then(value, device, rest.join('/'));
+          }
+        }
+      }
+
+      change('дверь/геркон', false);
+      expect(dev['туалет/свет']).toBeUndefined();
+      expect(dev['event_dver/step_1']).toBe('сработал');
+
+      clock += 30;
+      change('дверь/геркон', true);
+
+      expect(dev['туалет/свет']).toBe(true);
+      expect(dev['event_dver/count']).toBe(1);
+    });
+
+    it('leaves the code free of events when no event is used', () => {
+      const workspace = new Blockly.Workspace();
+      workspace.newBlock('rule_changed');
+
+      const code = javascriptGenerator.workspaceToCode(workspace);
+
+      expect(code).not.toContain('__wbEvents');
 
       workspace.dispose();
     });

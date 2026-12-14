@@ -1,0 +1,261 @@
+{
+  "apiVersion": 1,
+  "blocks": [
+    {
+      "type": "event_define",
+      "message0": "Событие %1",
+      "args0": [
+        {
+          "type": "field_variable",
+          "name": "EVENT",
+          "variable": "событие",
+          "variableTypes": [
+            "event"
+          ],
+          "defaultType": "event"
+        }
+      ],
+      "message1": "%1",
+      "args1": [
+        {
+          "type": "input_statement",
+          "name": "BODY",
+          "check": "eventItem",
+          "align": "RIGHT"
+        }
+      ],
+      "colour": 20,
+      "tooltip": "Составное событие: имя и тело из шагов. Правило «Когда событие … произошло» сработает, когда шаги совпадут"
+    },
+    {
+      "type": "event_group_sequence",
+      "message0": "последовательно",
+      "message1": "%1",
+      "args1": [
+        {
+          "type": "input_statement",
+          "name": "BODY",
+          "check": "eventItem"
+        }
+      ],
+      "previousStatement": "eventItem",
+      "nextStatement": "eventItem",
+      "colour": 20,
+      "tooltip": "Контроль следующего шага начинается только после того, как сработал предыдущий"
+    },
+    {
+      "type": "event_group_unordered",
+      "message0": "в любом порядке",
+      "message1": "%1",
+      "args1": [
+        {
+          "type": "input_statement",
+          "name": "BODY",
+          "check": "eventItem"
+        }
+      ],
+      "previousStatement": "eventItem",
+      "nextStatement": "eventItem",
+      "colour": 20,
+      "tooltip": "Все шаги контролируются одновременно и должны сработать все, порядок не важен"
+    },
+    {
+      "type": "event_group_any",
+      "message0": "любое из",
+      "message1": "%1",
+      "args1": [
+        {
+          "type": "input_statement",
+          "name": "BODY",
+          "check": "eventItem"
+        }
+      ],
+      "previousStatement": "eventItem",
+      "nextStatement": "eventItem",
+      "colour": 20,
+      "tooltip": "Все шаги контролируются одновременно, достаточно любого из них"
+    },
+    {
+      "type": "event_step",
+      "message0": "%1",
+      "args0": [
+        {
+          "type": "input_value",
+          "name": "topic",
+          "check": "deviceControl"
+        }
+      ],
+      "inputsInline": true,
+      "previousStatement": "eventItem",
+      "nextStatement": "eventItem",
+      "colour": 20,
+      "mutator": "event_step_options",
+      "tooltip": "Шаг события. По умолчанию — любое изменение топика. Шестерёнка добавляет контроль значения, величины изменения и ограничение времени"
+    },
+    {
+      "type": "event_options_container",
+      "message0": "контроль события %1",
+      "args0": [
+        {
+          "type": "input_statement",
+          "name": "STACK",
+          "check": "event_option"
+        }
+      ],
+      "colour": 20,
+      "tooltip": "Перетащите маркеры в тело, чтобы включить проверки, и уберите их, чтобы выключить"
+    },
+    {
+      "type": "event_marker_value",
+      "message0": "по значению (или списку значений)",
+      "previousStatement": "event_option",
+      "nextStatement": "event_option",
+      "colour": 20
+    },
+    {
+      "type": "event_marker_delta",
+      "message0": "по величине изменения",
+      "previousStatement": "event_option",
+      "nextStatement": "event_option",
+      "colour": 20
+    },
+    {
+      "type": "event_marker_time",
+      "message0": "ограничить время",
+      "previousStatement": "event_option",
+      "nextStatement": "event_option",
+      "colour": 20
+    },
+    {
+      "type": "event_marker_current",
+      "message0": "сверять с текущим значением",
+      "previousStatement": "event_option",
+      "nextStatement": "event_option",
+      "colour": 20
+    },
+    {
+      "type": "event_duration",
+      "message0": "%1 %2",
+      "args0": [
+        {
+          "type": "field_number",
+          "name": "value",
+          "value": 1,
+          "min": 0
+        },
+        {
+          "type": "field_dropdown",
+          "name": "units",
+          "options": [
+            [
+              "сек.",
+              "s"
+            ],
+            [
+              "мин.",
+              "m"
+            ],
+            [
+              "час.",
+              "h"
+            ]
+          ]
+        }
+      ],
+      "inputsInline": true,
+      "output": "duration",
+      "colour": 20,
+      "tooltip": "Сколько времени отводится на шаг с момента начала его контроля"
+    }
+  ],
+  "toolbox": {
+    "category": "События",
+    "contents": [
+      {
+        "kind": "button",
+        "text": "Новое событие",
+        "callbackkey": "CREATE_EVENT"
+      },
+      {
+        "kind": "block",
+        "type": "event_define"
+      },
+      {
+        "kind": "block",
+        "type": "event_group_sequence"
+      },
+      {
+        "kind": "block",
+        "type": "event_group_unordered"
+      },
+      {
+        "kind": "block",
+        "type": "event_group_any"
+      },
+      {
+        "kind": "block",
+        "type": "event_step",
+        "inputs": {
+          "topic": {
+            "block": {
+              "type": "devicecontrol"
+            }
+          }
+        }
+      },
+      {
+        "kind": "block",
+        "type": "event_step",
+        "extraState": {
+          "options": [
+            "value"
+          ]
+        },
+        "inputs": {
+          "topic": {
+            "block": {
+              "type": "devicecontrol"
+            }
+          },
+          "VALUE": {
+            "block": {
+              "type": "logic_boolean",
+              "fields": {
+                "BOOL": "TRUE"
+              }
+            }
+          }
+        }
+      },
+      {
+        "kind": "block",
+        "type": "event_step",
+        "extraState": {
+          "options": [
+            "time"
+          ]
+        },
+        "inputs": {
+          "topic": {
+            "block": {
+              "type": "devicecontrol"
+            }
+          },
+          "TIMEOUT": {
+            "block": {
+              "type": "event_duration",
+              "fields": {
+                "value": 1,
+                "units": "m"
+              }
+            }
+          }
+        }
+      },
+      {
+        "kind": "block",
+        "type": "event_duration"
+      }
+    ]
+  }
+}

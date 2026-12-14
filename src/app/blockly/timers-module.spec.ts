@@ -24,8 +24,14 @@ function loadModule(): TimerModule {
     'dev',
     'getDevice',
     'defineVirtualDevice',
+    'require',
     source,
-  )(exports_, {}, () => null, () => ({}));
+  )(exports_, {}, () => null, () => ({}), (name: string) => {
+    if (name === 'wb-blockly/vdev') {
+      return { ensure: () => undefined };
+    }
+    throw new Error('Неизвестный модуль: ' + name);
+  });
 
   return exports_;
 }

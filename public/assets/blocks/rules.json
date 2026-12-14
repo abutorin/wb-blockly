@@ -121,6 +121,32 @@
       "output": "event",
       "colour": 165,
       "tooltip": "Изменение значения параметра на устройстве"
+    },
+    {
+      "type": "rule_event",
+      "message0": "Когда событие %1 произошло %2 %3",
+      "args0": [
+        {
+          "type": "field_variable",
+          "name": "EVENT",
+          "variable": "событие",
+          "variableTypes": [
+            "event"
+          ],
+          "defaultType": "event"
+        },
+        {
+          "type": "input_dummy"
+        },
+        {
+          "type": "input_statement",
+          "name": "action",
+          "check": "action",
+          "align": "RIGHT"
+        }
+      ],
+      "colour": 230,
+      "tooltip": "Действия при срабатывании составного события из блока «Событие»"
     }
   ],
   "toolbox": {
@@ -166,6 +192,10 @@
             }
           }
         }
+      },
+      {
+        "kind": "block",
+        "type": "rule_event"
       }
     ]
   }

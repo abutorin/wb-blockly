@@ -39,6 +39,56 @@ Blockly.setLocale(Ru as unknown as Record<string, string>);
 // Префикс значения поля топика, когда выбран псевдоним, а не сам топик.
 // Тот же префикс разбирает генератор в public/assets/blocks/devices.js.
 const ALIAS_PREFIX = '@alias:';
+const MANUAL_TOPIC = 'Ввести топик вручную…';
+const MANUAL_TOPIC_VALUE = '@manual';
+
+/**
+ * Поле топика: список топиков и псевдонимов плюс ручной ввод.
+ * Допускает любое значение, поэтому топик можно впечатать самому.
+ */
+class FieldTopic extends Blockly.FieldDropdown {
+  protected override onItemSelected_(
+    menu: Blockly.Menu,
+    menuItem: Blockly.MenuItem,
+  ): void {
+    if (menuItem.getValue() === MANUAL_TOPIC_VALUE) {
+      this.askManualTopic();
+      return;
+    }
+    super.onItemSelected_(menu, menuItem);
+  }
+
+  protected override doClassValidation_(newValue?: string): string | null {
+    return typeof newValue === 'string' ? newValue : null;
+  }
+
+  protected override getText_(): string | null {
+    const value = String(this.getValue() ?? '');
+    if (!value) {
+      return 'Выберите топик';
+    }
+    if (value.startsWith(ALIAS_PREFIX)) {
+      return 'псевдоним: ' + value.slice(ALIAS_PREFIX.length);
+    }
+    const option = this.getOptions(false).find(
+      ([, optionValue]) => optionValue === value,
+    );
+    return option ? String(option[0]) : value;
+  }
+
+  private askManualTopic(): void {
+    const current = String(this.getValue() ?? '');
+    Blockly.dialog.prompt(
+      'Топик устройства',
+      current.startsWith(ALIAS_PREFIX) ? '' : current,
+      (text) => {
+        if (typeof text === 'string' && text.trim()) {
+          this.setValue(text.trim());
+        }
+      },
+    );
+  }
+}
 
 let blocklyThemeCounter = 0;
 
@@ -292,16 +342,28 @@ export class BlocklyComponent implements AfterViewInit, OnDestroy {
         }
       });
 
+      this.workspace.registerButtonCallback('CREATE_EVENT', () => {
+        if (this.workspace) {
+          createNamedVariable(this.workspace, 'event');
+        }
+      });
+
       this.removeThemeListener = onHomeuiThemeChange(() => {
         this.workspace?.setTheme(blocklyTheme());
         this.resizeArea();
       });
 
       this.workspace.addChangeListener((event) => {
+        // Переименование переменной, таймера, псевдонима или события меняет
+        // сгенерированный код, поэтому реагируем и на события переменных.
         const codeChangingEvents: string[] = [
+          Blockly.Events.BLOCK_CREATE,
           Blockly.Events.BLOCK_MOVE,
           Blockly.Events.BLOCK_DELETE,
           Blockly.Events.BLOCK_CHANGE,
+          Blockly.Events.VAR_CREATE,
+          Blockly.Events.VAR_DELETE,
+          Blockly.Events.VAR_RENAME,
         ];
         if (codeChangingEvents.includes(event.type)) {
           this.updateCode();
@@ -360,7 +422,7 @@ export class BlocklyComponent implements AfterViewInit, OnDestroy {
         this.inputList[0]?.setVisible(false);
 
         this.appendDummyInput().appendField(
-          new Blockly.FieldDropdown((): Blockly.MenuOption[] => {
+          new FieldTopic((): Blockly.MenuOption[] => {
             const topics = [...(activeComponent?.topics() ?? [])].sort(
               (a: TopicItem, b: TopicItem) => {
                 if (a.favorite && !b.favorite) {
@@ -382,13 +444,14 @@ export class BlocklyComponent implements AfterViewInit, OnDestroy {
 
             return [
               ['Выберите топик', ''],
+              [MANUAL_TOPIC, MANUAL_TOPIC_VALUE],
               ...aliases,
               ...topics.map((item): Blockly.MenuOption => [
                 item.description,
                 item.path,
               ]),
             ];
-          }),
+          }) as unknown as Blockly.Field<string | undefined>,
           'control',
         );
       },

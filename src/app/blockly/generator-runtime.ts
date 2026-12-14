@@ -12,6 +12,12 @@ export interface GeneratorHelpers {
   addTimerHandler(deviceId: string, code: string): void;
   /** Отмечает, что правилу нужен модуль wb-blockly/timers. */
   timerModule(): void;
+  /** Регистрирует составное событие и возвращает id его виртуального устройства. */
+  eventId(name: string): string;
+  /** Запоминает шаблон составного события и топики, на которые надо подписаться. */
+  addEvent(id: string, title: string, pattern: string, topics: string[]): void;
+  /** Запоминает тело обработчика, вызываемого при срабатывании события. */
+  addEventHandler(id: string, code: string): void;
   /** Регистрирует имя топика и возвращает ключ в словаре __wbAliases. */
   addTopicAlias(name: string, topic: string): string;
   /** Ключ словаря __wbAliases для уже зарегистрированного имени. */
@@ -26,17 +32,27 @@ export interface BlockSetContext {
   helpers: GeneratorHelpers;
 }
 
+interface EventDefinition {
+  title: string;
+  pattern: string;
+  topics: string[];
+}
+
 interface RuntimeState {
   validationControls: string[];
   timers: Record<string, string>;
   timerDevices: Record<string, string>;
   timerHandlers: Record<string, string[]>;
   timerModuleUsed: boolean;
+  events: Record<string, EventDefinition>;
+  eventHandlers: Record<string, string>;
+  eventModuleUsed: boolean;
   topicAliases: Map<string, string>;
   topicKeys: Map<string, string>;
 }
 
 const TIMER_PREFIX = 'timer_';
+const EVENT_PREFIX = 'event_';
 
 const TRANSLIT: Record<string, string> = {
   а: 'a', б: 'b', в: 'v', г: 'g', д: 'd', е: 'e', ё: 'e', ж: 'zh', з: 'z',
@@ -59,6 +75,11 @@ export function slugify(name: string): string {
 /** Имя виртуального устройства таймера. */
 export function timerDeviceName(name: string): string {
   return TIMER_PREFIX + (slugify(name) || hashId(name));
+}
+
+/** Имя виртуального устройства составного события. */
+export function eventDeviceName(name: string): string {
+  return EVENT_PREFIX + (slugify(name) || hashId(name));
 }
 
 const states = new WeakMap<object, RuntimeState>();
@@ -251,6 +272,59 @@ function timerTickerCode(
   return functions + '\n' + map + '\n' + tick;
 }
 
+const EVENT_MODULE = 'wb-blockly/events';
+
+function eventDefineCode(events: Record<string, EventDefinition>): string {
+  const ids = Object.keys(events);
+  let code = `var __wbEvents = require(${quote(EVENT_MODULE)});\n`;
+
+  if (ids.length) {
+    const entries = ids.map(
+      (id) =>
+        `  ${quote(id)}: {title: ${quote(events[id].title)}, pattern: ${
+          events[id].pattern
+        }}`,
+    );
+    code += `\n__wbEvents.define({\n${entries.join(',\n')}\n});\n`;
+  }
+
+  return code;
+}
+
+function eventRulesCode(events: Record<string, EventDefinition>): string {
+  return Object.keys(events)
+    .filter((id) => events[id].topics.length > 0)
+    .map((id) => {
+      const topics = [...new Set(events[id].topics)].join(', ');
+      return (
+        `defineRule(${quote('__wb_events_' + id)}, {\n` +
+        `  whenChanged: [${topics}],\n` +
+        '  then: function (newValue, devName, cellName) {\n' +
+        `    __wbEvents.handle(${quote(id)}, devName + "/" + cellName, newValue);\n` +
+        '  }\n' +
+        '});'
+      );
+    })
+    .join('\n');
+}
+
+function eventHandlersCode(handlers: Record<string, string>): string {
+  const ids = Object.keys(handlers);
+  if (!ids.length) {
+    return '';
+  }
+
+  const functions = ids
+    .map((id) => `function __wbEventFire_${id}() {\n${handlers[id]}}`)
+    .join('\n\n');
+  const map =
+    'var __wbEventHandlers = {\n' +
+    ids.map((id) => `  ${quote(id)}: __wbEventFire_${id}`).join(',\n') +
+    '\n};';
+
+  return `${functions}\n\n${map}\n__wbEvents.on(__wbEventHandlers);`;
+}
+
 /**
  * Подключает к генератору общий прелюд wb-rules: виртуальное устройство
  * для правил «Изменится … на …», устройства именованных таймеров и
@@ -268,6 +342,9 @@ export function installGeneratorRuntime(
       timerDevices: {},
       timerHandlers: {},
       timerModuleUsed: false,
+      events: {},
+      eventHandlers: {},
+      eventModuleUsed: false,
       topicAliases: new Map(),
       topicKeys: new Map(),
     };
@@ -282,6 +359,9 @@ export function installGeneratorRuntime(
       created.timerDevices = {};
       created.timerHandlers = {};
       created.timerModuleUsed = false;
+      created.events = {};
+      created.eventHandlers = {};
+      created.eventModuleUsed = false;
       created.topicAliases.clear();
       created.topicKeys.clear();
       originalInit(workspace);
@@ -289,28 +369,51 @@ export function installGeneratorRuntime(
     };
 
     generator.finish = (code) => {
-      let value = originalFinish(code);
+      const body = originalFinish(code).replace(/^\n+/, '');
 
-      if (created.validationControls.length > 0) {
-        value = validationDeviceCode(created.validationControls) + '\n' + value;
-      }
-
+      // События ссылаются на словарь псевдонимов, поэтому прелюд собирается
+      // в явном порядке, а не в порядке вызовов.
+      let prefix = '';
       if (created.topicAliases.size > 0) {
-        value = topicAliasesCode(created.topicAliases) + '\n' + value;
+        prefix += topicAliasesCode(created.topicAliases) + '\n';
       }
+      if (created.eventModuleUsed) {
+        prefix += eventDefineCode(created.events) + '\n';
+      }
+      if (created.timerModuleUsed) {
+        prefix += timerModuleCode(created.timerDevices) + '\n';
+      }
+      if (created.validationControls.length > 0) {
+        prefix =
+          validationDeviceCode(created.validationControls) + '\n' + prefix;
+      }
+
+      let value = prefix + body;
 
       if (created.timerModuleUsed) {
-        value = timerModuleCode(created.timerDevices) + '\n' + value;
-
         const timerDeviceIds = Object.keys(created.timerDevices);
         if (timerDeviceIds.length > 0) {
           value =
-            value + '\n' + timerTickerCode(timerDeviceIds, created.timerHandlers);
+            value.replace(/\n+$/, '') +
+            '\n' +
+            timerTickerCode(timerDeviceIds, created.timerHandlers);
         }
       }
 
-      for (const [name, body] of Object.entries(created.timers)) {
-        value = value + '\n' + timerCode(name, body);
+      for (const [name, timerBody] of Object.entries(created.timers)) {
+        value = value.replace(/\n+$/, '') + '\n' + timerCode(name, timerBody);
+      }
+
+      if (created.eventModuleUsed) {
+        const rules = eventRulesCode(created.events);
+        if (rules) {
+          value = value.replace(/\n+$/, '') + '\n\n' + rules;
+        }
+
+        const handlers = eventHandlersCode(created.eventHandlers);
+        if (handlers) {
+          value = value.replace(/\n+$/, '') + '\n\n' + handlers;
+        }
       }
 
       return value;
@@ -333,6 +436,16 @@ export function installGeneratorRuntime(
       },
       timerModule: () => {
         created.timerModuleUsed = true;
+      },
+      eventId: (name) => {
+        created.eventModuleUsed = true;
+        return eventDeviceName(name);
+      },
+      addEvent: (id, title, pattern, topics) => {
+        created.events[id] = { title, pattern, topics };
+      },
+      addEventHandler: (id, code) => {
+        created.eventHandlers[id] = code;
       },
       addTopicAlias: (name, topic) => registerTopicAlias(created, name, topic),
       topicAliasKey: (name) => created.topicKeys.get(name) ?? null,
@@ -357,6 +470,16 @@ export function installGeneratorRuntime(
     },
     timerModule: () => {
       state.timerModuleUsed = true;
+    },
+    eventId: (name) => {
+      state.eventModuleUsed = true;
+      return eventDeviceName(name);
+    },
+    addEvent: (id, title, pattern, topics) => {
+      state.events[id] = { title, pattern, topics };
+    },
+    addEventHandler: (id, code) => {
+      state.eventHandlers[id] = code;
     },
     addTopicAlias: (name, topic) => registerTopicAlias(state, name, topic),
     topicAliasKey: (name) => state.topicKeys.get(name) ?? null,

@@ -1,1 +1,1 @@
-["rules", "devices", "timers", "virtual-devices", "logic", "datetime", "raw-code", "math"]
+["rules", "events", "devices", "timers", "virtual-devices", "logic", "datetime", "raw-code", "math"]

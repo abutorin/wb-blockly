@@ -3,7 +3,11 @@
 // подключается из правил: var __wbTimers = require("wb-blockly/timers");
 // Код намеренно на ECMAScript 5 — так же, как остальные правила wb-rules.
 
+var vdev = require("wb-blockly/vdev");
+
 exports.apiVersion = 1;
+
+var firedAt = {};
 
 function now() {
   return Math.floor(Date.now() / 1000);
@@ -57,44 +61,38 @@ function duration(deviceId) {
 }
 
 function defineDevice(deviceId, name) {
-  if (getDevice(deviceId)) {
-    return;
-  }
-  defineVirtualDevice(deviceId, {
-    title: "Таймер: " + name,
-    cells: {
-      at: {
-        title: "Время срабатывания",
-        type: "value",
-        readonly: true,
-        value: 0,
-        min: 0,
-        max: 864000000000000
-      },
-      dur: {
-        title: "Длительность",
-        type: "value",
-        readonly: true,
-        value: 0,
-        min: 0,
-        max: 864000000000000,
-        units: "s"
-      },
-      left: {
-        title: "Осталось",
-        type: "value",
-        readonly: true,
-        value: 0,
-        min: 0,
-        max: 864000000000000,
-        units: "s"
-      },
-      human: {
-        title: "Сработает",
-        type: "text",
-        readonly: true,
-        value: ""
-      }
+  vdev.ensure(deviceId, "Таймер: " + name, {
+    at: {
+      title: "Время срабатывания",
+      type: "value",
+      readonly: false,
+      value: 0,
+      min: 0,
+      max: 864000000000000
+    },
+    dur: {
+      title: "Длительность",
+      type: "value",
+      readonly: false,
+      value: 0,
+      min: 0,
+      max: 864000000000000,
+      units: "s"
+    },
+    left: {
+      title: "Осталось",
+      type: "value",
+      readonly: false,
+      value: 0,
+      min: 0,
+      max: 864000000000000,
+      units: "s"
+    },
+    human: {
+      title: "Сработает",
+      type: "text",
+      readonly: false,
+      value: ""
     }
   });
 }
@@ -112,6 +110,7 @@ exports.start = function (deviceId, seconds) {
   if (!(seconds > 0)) {
     return;
   }
+  firedAt[deviceId] = 0;
   dev[deviceId + "/dur"] = seconds;
   dev[deviceId + "/at"] = now() + seconds;
   refresh(deviceId);
@@ -127,6 +126,7 @@ exports.extend = function (deviceId) {
 };
 
 exports.stop = function (deviceId) {
+  firedAt[deviceId] = 0;
   dev[deviceId + "/at"] = 0;
   dev[deviceId + "/dur"] = 0;
   refresh(deviceId);
@@ -143,8 +143,14 @@ exports.tick = function (handlers) {
     if (at > 0 && at <= current) {
       dev[deviceId + "/at"] = 0;
       refresh(deviceId);
-      handlers[deviceId]();
+      // Если запись в at не прошла (ячейка readonly), не дёргаем обработчик
+      // каждую секунду: срабатываем один раз на каждый дедлайн.
+      if (firedAt[deviceId] !== at) {
+        firedAt[deviceId] = at;
+        handlers[deviceId]();
+      }
     } else {
+      firedAt[deviceId] = 0;
       refresh(deviceId);
     }
   }
