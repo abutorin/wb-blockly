@@ -293,7 +293,7 @@ defineRule("__wb_events_event_dver", {
 
 ## Список блоков к добавлению
 
-Заявки на новые блоки ведутся в [BLOCKS-BACKLOG.md](BLOCKS-BACKLOG.md): приоритеты, что генерирует блок, статусы. Там же отметки о сделанном.
+Заявки на новые блоки ведутся в репозитории наборов блоков — [BLOCKS-BACKLOG.md](https://github.com/abutorin/wb_blockly_blocks/blob/master/BLOCKS-BACKLOG.md): приоритеты, что генерирует блок, статусы. Там же отметки о сделанном.
 
 ## Тесты
 
