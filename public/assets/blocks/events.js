@@ -169,8 +169,120 @@ function registerEventStepOptions(Blockly) {
   ]);
 }
 
+const EVENT_MODULE = 'wb-blockly/events';
+
 export function register({ Blockly, generator, helpers }) {
   registerEventStepOptions(Blockly);
+
+  const events = new Map();
+  const handlers = new Map();
+  let moduleUsed = false;
+
+  helpers.onInit(function () {
+    events.clear();
+    handlers.clear();
+    moduleUsed = false;
+  });
+
+  function quote(value) {
+    return helpers.quote(value);
+  }
+
+  function eventId(name) {
+    moduleUsed = true;
+    return 'event_' + (helpers.slugify(name) || helpers.hashId(name));
+  }
+
+  function rulesCode() {
+    const parts = [];
+    for (const [id, def] of events) {
+      if (!def.topics.length) {
+        continue;
+      }
+      const topics = [...new Set(def.topics)].join(', ');
+      parts.push(
+        'defineRule(' +
+          quote('__wb_events_' + id) +
+          ', {\n' +
+          '  whenChanged: [' +
+          topics +
+          '],\n' +
+          '  then: function (newValue, devName, cellName) {\n' +
+          '    __wbEvents.handle(' +
+          quote(id) +
+          ', devName + "/" + cellName, newValue);\n' +
+          '  }\n' +
+          '});',
+      );
+    }
+    return parts.join('\n');
+  }
+
+  function handlersCode() {
+    if (!handlers.size) {
+      return '';
+    }
+    const ids = [...handlers.keys()];
+    const functions = ids
+      .map(
+        (id) =>
+          'function __wbEventFire_' +
+          id +
+          '() {\n' +
+          handlers.get(id) +
+          '}',
+      )
+      .join('\n\n');
+    const map =
+      'var __wbEventHandlers = {\n' +
+      ids
+        .map((id) => '  ' + quote(id) + ': __wbEventFire_' + id)
+        .join(',\n') +
+      '\n};';
+    return functions + '\n\n' + map + '\n__wbEvents.on(__wbEventHandlers);';
+  }
+
+  helpers.addSection('prelude', 30, function () {
+    if (!moduleUsed) {
+      return '';
+    }
+    let code = 'var __wbEvents = require(' + quote(EVENT_MODULE) + ');';
+    const ids = [...events.keys()];
+    if (ids.length) {
+      const entries = ids.map(
+        (id) =>
+          '  ' +
+          quote(id) +
+          ': {title: ' +
+          quote(events.get(id).title) +
+          ', pattern: ' +
+          events.get(id).pattern +
+          '}',
+      );
+      code += '\n\n__wbEvents.define({\n' + entries.join(',\n') + '\n});';
+    }
+    return code;
+  });
+
+  helpers.addSection('epilogue', 20, function () {
+    if (!moduleUsed) {
+      return '';
+    }
+    const parts = [];
+    const rules = rulesCode();
+    if (rules) {
+      parts.push(rules);
+    }
+    const map = handlersCode();
+    if (map) {
+      parts.push(map);
+    }
+    return parts.join('\n\n');
+  });
+
+  helpers.registerButtonCallback('CREATE_EVENT', function (workspace) {
+    Blockly.Variables.createVariableButtonHandler(workspace, undefined, 'event');
+  });
 
   function eventName(block) {
     const field = block.getField('EVENT');
@@ -268,7 +380,7 @@ export function register({ Blockly, generator, helpers }) {
 
   generator.forBlock['event_define'] = function (block) {
     const name = eventName(block) || 'событие';
-    const id = helpers.eventId(name);
+    const id = eventId(name);
     const context = { topics: [] };
     const items = bodyItems(block.getInputTargetBlock('BODY'), context);
 
@@ -280,17 +392,17 @@ export function register({ Blockly, generator, helpers }) {
     }
 
     if (pattern) {
-      helpers.addEvent(id, name, pattern, context.topics);
+      events.set(id, { title: name, pattern, topics: context.topics });
     }
 
     return '';
   };
 
   generator.forBlock['rule_event'] = function (block) {
-    const id = helpers.eventId(eventName(block) || 'событие');
+    const id = eventId(eventName(block) || 'событие');
     const body = generator.statementToCode(block, 'action');
     if (body.trim()) {
-      helpers.addEventHandler(id, body);
+      handlers.set(id, body);
     }
     return '';
   };

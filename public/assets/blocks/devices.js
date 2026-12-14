@@ -1,6 +1,9 @@
 // Встроенные блоки: устройства и действия.
-export function register({ generator, helpers }) {
-  let aliasesWrapped = false;
+const ALIAS_PREFIX = '@alias:';
+
+export function register({ Blockly, generator, helpers }) {
+  const aliases = new Map();
+  const topicKeys = new Map();
 
   function aliasName(block) {
     const field = block.getField('TOPIC');
@@ -9,6 +12,25 @@ export function register({ generator, helpers }) {
         ? field.getVariable()
         : null;
     return (model ? model.getName() : '') || 'псевдоним';
+  }
+
+  function registerAlias(name, topic) {
+    const existing = topicKeys.get(name);
+    if (existing) {
+      return existing;
+    }
+
+    const base = helpers.slugify(name) || 'topic';
+    let key = base;
+    let index = 2;
+    while (aliases.has(key)) {
+      key = base + '_' + index;
+      index += 1;
+    }
+
+    topicKeys.set(name, key);
+    aliases.set(key, topic);
+    return key;
   }
 
   function scanAliases(workspace) {
@@ -21,22 +43,33 @@ export function register({ generator, helpers }) {
         target && typeof target.getFieldValue === 'function'
           ? target.getFieldValue('control')
           : '';
-      if (topic.startsWith('@alias:')) {
-        const nested = helpers.topicAliasKey(topic.slice('@alias:'.length));
-        topic = nested ? helpers.topicAliasTopic(nested) : '';
+      if (topic.startsWith(ALIAS_PREFIX)) {
+        const nested = topicKeys.get(topic.slice(ALIAS_PREFIX.length));
+        topic = nested ? aliases.get(nested) || '' : '';
       }
-      helpers.addTopicAlias(aliasName(block), topic || '');
+      registerAlias(aliasName(block), topic || '');
     }
   }
 
-  if (!aliasesWrapped) {
-    aliasesWrapped = true;
-    const originalInit = generator.init.bind(generator);
-    generator.init = function (workspace) {
-      originalInit(workspace);
-      scanAliases(workspace);
-    };
-  }
+  helpers.onInit(function (workspace) {
+    aliases.clear();
+    topicKeys.clear();
+    scanAliases(workspace);
+  });
+
+  helpers.addSection('prelude', 20, function () {
+    if (!aliases.size) {
+      return '';
+    }
+    const entries = [...aliases.entries()]
+      .map(([key, topic]) => '  ' + key + ': ' + helpers.quote(topic))
+      .join(',\n');
+    return 'var __wbAliases = {\n' + entries + '\n};';
+  });
+
+  helpers.registerButtonCallback('CREATE_TOPIC', function (workspace) {
+    Blockly.Variables.createVariableButtonHandler(workspace, undefined, 'topic');
+  });
 
   generator.forBlock['topic_alias_define'] = function () {
     return '';
@@ -46,8 +79,8 @@ export function register({ generator, helpers }) {
   // псевдоним, а не сам топик — см. dynamic_control_menu_extension.
   generator.forBlock['devicecontrol'] = function (block) {
     const control = block.getFieldValue('control');
-    if (control.startsWith('@alias:')) {
-      const key = helpers.topicAliasKey(control.slice('@alias:'.length));
+    if (control.startsWith(ALIAS_PREFIX)) {
+      const key = topicKeys.get(control.slice(ALIAS_PREFIX.length));
       return [key ? '__wbAliases.' + key : '""', generator.ORDER_MEMBER];
     }
     return ['"' + control + '"', generator.ORDER_NONE];

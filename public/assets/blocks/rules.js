@@ -1,6 +1,42 @@
 // Встроенные блоки: правила wb-rules.
 // register() вызывается до определения блоков из rules.json.
 export function register({ generator, helpers }) {
+  const validationControls = [];
+
+  helpers.onInit(function () {
+    validationControls.length = 0;
+  });
+
+  function addValidationControl(name) {
+    if (!validationControls.includes(name)) {
+      validationControls.push(name);
+    }
+  }
+
+  helpers.addSection('prelude', 10, function () {
+    if (validationControls.length === 0) {
+      return '';
+    }
+    return (
+      'validation_device = getDevice("rule_validation_values");\n' +
+      'if (!validation_device) {\n' +
+      '  validation_device = defineVirtualDevice("rule_validation_values", {\n' +
+      '    title: "rule_validation_values"\n' +
+      '  });\n' +
+      '}\n' +
+      validationControls
+        .map(
+          (name) =>
+            'validation_device.addControl("' + name + '", {\n' +
+            '  type: "value",\n' +
+            '  readonly: true,\n' +
+            '  value: 0\n' +
+            '});',
+        )
+        .join('\n')
+    );
+  });
+
   generator.forBlock['event'] = function (block) {
     const deviceControl = generator.valueToCode(
       block,
@@ -59,7 +95,7 @@ export function register({ generator, helpers }) {
         '  dev["rule_validation_values/' + ruleName + '"] = new_value;\n' +
         helpers.addPad(actionCode, 0) + '\n}\n';
 
-      helpers.addValidationControl(ruleName);
+      addValidationControl(ruleName);
     } else if (eventBlock.type === 'event_push_button') {
       const ticket = generator.valueToCode(
         eventBlock,

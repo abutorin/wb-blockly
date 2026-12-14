@@ -1,5 +1,5 @@
 import type { BlockSetResult } from './block-format';
-import { loadBlockPair } from './block-loader';
+import { loadBlockPairs } from './block-loader';
 
 export { mergeToolbox, type ToolboxFragment } from './block-format';
 
@@ -125,21 +125,7 @@ async function discoverCustomBlocks(baseUrl: string): Promise<CustomBlockPair[]>
 }
 
 async function loadFromDirectory(baseUrl: string): Promise<BlockSetResult> {
-  const result: BlockSetResult = { blocks: [], toolbox: [], warnings: [] };
-
-  for (const pair of await discoverCustomBlocks(baseUrl)) {
-    try {
-      const loaded = await loadBlockPair(pair);
-      result.blocks.push(...loaded.blocks);
-      result.toolbox.push(...loaded.toolbox);
-    } catch (error) {
-      result.warnings.push(
-        `${pair.name}: ${error instanceof Error ? error.message : String(error)}`,
-      );
-    }
-  }
-
-  return result;
+  return loadBlockPairs(await discoverCustomBlocks(baseUrl));
 }
 
 export async function loadCustomBlocks(): Promise<BlockSetResult> {

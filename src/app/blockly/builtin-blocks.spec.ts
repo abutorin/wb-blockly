@@ -3,14 +3,26 @@ import { resolve } from 'node:path';
 import { pathToFileURL } from 'node:url';
 import * as Blockly from 'blockly';
 import { Order, javascriptGenerator } from 'blockly/javascript';
-import { blockSetContext } from './generator-runtime';
+import { blockSetContext, getButtonCallbacks } from './generator-runtime';
 
 const BLOCKS_DIR = 'public/assets/blocks';
+
+interface ToolboxCategory {
+  category: string;
+}
 
 interface Definition {
   apiVersion: number;
   blocks: object[];
-  toolbox: { category: string };
+  toolbox: ToolboxCategory | ToolboxCategory[];
+  requires?: string[];
+}
+
+function toolboxCategories(definition: Definition): string[] {
+  const toolbox = Array.isArray(definition.toolbox)
+    ? definition.toolbox
+    : [definition.toolbox];
+  return toolbox.map((fragment) => fragment.category);
 }
 
 const groups = JSON.parse(
@@ -67,7 +79,9 @@ describe('built-in blocks', () => {
       'raw-code',
       'math',
     ]);
-    expect(definitions.map((definition) => definition.toolbox.category)).toEqual([
+    expect(
+      definitions.map((definition) => toolboxCategories(definition)[0]),
+    ).toEqual([
       'Правила',
       'События',
       'Устройства',
@@ -79,6 +93,25 @@ describe('built-in blocks', () => {
       'Математика',
     ]);
     expect(allBlocks).toHaveLength(48);
+  });
+
+  it('keeps rule_event in the events set and declares its dependencies', () => {
+    const events = definitions[groups.indexOf('events')];
+    const rules = definitions[groups.indexOf('rules')];
+
+    expect(toolboxCategories(events)).toEqual(['События', 'Правила']);
+    expect(events.requires).toEqual(['devices']);
+    expect(rules.requires).toEqual(['devices']);
+    expect(events.blocks.some((block) => (block as { type: string }).type === 'rule_event')).toBe(true);
+    expect(rules.blocks.some((block) => (block as { type: string }).type === 'rule_event')).toBe(false);
+  });
+
+  it('registers panel buttons from block sets', () => {
+    expect([...getButtonCallbacks().keys()].sort()).toEqual([
+      'CREATE_EVENT',
+      'CREATE_TIMER',
+      'CREATE_TOPIC',
+    ]);
   });
 
   it('reads a device control value', () => {
@@ -1021,6 +1054,63 @@ describe('built-in blocks', () => {
       );
       expect(code).toContain('whenChanged: [__wbAliases.svet]');
       expect(code).toContain('{k:"step",t:__wbAliases.svet,hasV:false}');
+
+      workspace.dispose();
+    });
+
+    it('orders prelude and epilogue sections by priority', () => {
+      const workspace = new Blockly.Workspace();
+
+      const light = workspace.getVariableMap().createVariable('свет', 'topic');
+      const defineAlias = workspace.newBlock('topic_alias_define');
+      (defineAlias.getField('TOPIC') as Blockly.FieldVariable).setValue(
+        light.getId(),
+      );
+      const aliasControl = workspace.newBlock('devicecontrol');
+      aliasControl.setFieldValue('туалет/свет', 'control');
+      defineAlias
+        .getInput('topic')!
+        .connection!.connect(aliasControl.outputConnection!);
+
+      const alarm = workspace.newBlock('rule_changed');
+      (alarm.getField('rule_name') as Blockly.FieldTextInput).setValue(
+        'co2_alarm',
+      );
+      const delta = workspace.newBlock('event_with_delta');
+      const co2 = workspace.newBlock('devicecontrol');
+      co2.setFieldValue('wb-msw-v4_31/CO2', 'control');
+      delta.getInput('deviceControl')!.connection!.connect(co2.outputConnection!);
+      alarm.getInput('event')!.connection!.connect(delta.outputConnection!);
+      alarm
+        .getInput('action')!
+        .connection!.connect(
+          toggleAction(workspace, 'buzzer/enabled').previousConnection!,
+        );
+
+      const fan = workspace.getVariableMap().createVariable('fan', 'timer');
+      const timer = workspace.newBlock('timer_start');
+      (timer.getField('TIMER') as Blockly.FieldVariable).setValue(fan.getId());
+
+      defineEvent(
+        workspace,
+        'дверь',
+        step(workspace, { topic: 'туалет/дверь' }),
+      );
+      ruleFor(workspace, 'дверь', toggleAction(workspace, 'туалет/свет'));
+
+      const code = javascriptGenerator.workspaceToCode(workspace);
+
+      const markers = [
+        'defineVirtualDevice("rule_validation_values"',
+        'var __wbAliases',
+        'var __wbEvents = require',
+        'var __wbTimers = require',
+        'defineRule("__wb_timers_tick"',
+        '__wbEvents.handle',
+      ];
+      const positions = markers.map((marker) => code.indexOf(marker));
+      expect(positions.every((position) => position >= 0)).toBe(true);
+      expect([...positions].sort((a, b) => a - b)).toEqual(positions);
 
       workspace.dispose();
     });

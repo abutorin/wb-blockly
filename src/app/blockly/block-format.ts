@@ -8,6 +8,7 @@ export interface BlockSetFile {
   apiVersion?: number;
   blocks?: unknown;
   toolbox?: unknown;
+  requires?: unknown;
 }
 
 export interface BlockSetResult {
@@ -24,6 +25,19 @@ interface ToolboxCategory {
 }
 
 export const BLOCK_SET_API_VERSION = 1;
+
+const SET_NAME_PATTERN = /^[A-Za-z0-9][A-Za-z0-9._-]*$/;
+
+/** Имена наборов, без которых набор не загружается (поле `requires` в JSON). */
+export function parseRequires(value: unknown): string[] {
+  if (!Array.isArray(value)) {
+    return [];
+  }
+  return value.filter(
+    (item): item is string =>
+      typeof item === 'string' && SET_NAME_PATTERN.test(item),
+  );
+}
 
 export function isBlockDefinition(value: unknown): value is Record<string, unknown> {
   return (

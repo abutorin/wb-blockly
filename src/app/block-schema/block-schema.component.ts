@@ -20,7 +20,7 @@ import {
 } from 'ngx-mqtt';
 import { Subject, takeUntil } from 'rxjs';
 import { findMissingBlockTypes } from '../blockly/block-types';
-import { createNamedTimer, createNamedVariable } from '../blockly/generator-runtime';
+import { getButtonCallbacks } from '../blockly/generator-runtime';
 import { loadBuiltInBlocks } from '../blockly/builtin-blocks';
 import { mergeToolbox, type BlockSetResult } from '../blockly/block-format';
 import { loadCustomBlocksOnce } from '../blockly/custom-blocks';
@@ -330,23 +330,13 @@ export class BlocklyComponent implements AfterViewInit, OnDestroy {
 
       this.resizeArea();
 
-      this.workspace.registerButtonCallback('CREATE_TIMER', () => {
-        if (this.workspace) {
-          createNamedTimer(this.workspace);
-        }
-      });
-
-      this.workspace.registerButtonCallback('CREATE_TOPIC', () => {
-        if (this.workspace) {
-          createNamedVariable(this.workspace, 'topic');
-        }
-      });
-
-      this.workspace.registerButtonCallback('CREATE_EVENT', () => {
-        if (this.workspace) {
-          createNamedVariable(this.workspace, 'event');
-        }
-      });
+      for (const [key, handler] of getButtonCallbacks()) {
+        this.workspace.registerButtonCallback(key, () => {
+          if (this.workspace) {
+            handler(this.workspace);
+          }
+        });
+      }
 
       this.removeThemeListener = onHomeuiThemeChange(() => {
         this.workspace?.setTheme(blocklyTheme());

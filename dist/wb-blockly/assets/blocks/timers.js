@@ -1,5 +1,110 @@
 // Встроенные блоки: таймеры.
-export function register({ generator, helpers }) {
+// Прелюд (40) — модуль wb-blockly/timers и устройства таймеров,
+// эпилог (10) — правила-тикер и правила «Через …».
+
+const TIMER_MODULE = 'wb-blockly/timers';
+
+export function register({ Blockly, generator, helpers }) {
+  const devices = new Map();
+  const handlers = new Map();
+  const timers = new Map();
+  let moduleUsed = false;
+
+  helpers.onInit(function () {
+    devices.clear();
+    handlers.clear();
+    timers.clear();
+    moduleUsed = false;
+  });
+
+  function tickerCode(deviceIds) {
+    const functions = deviceIds
+      .map(
+        (deviceId) =>
+          'function __wbTimerFire_' +
+          deviceId +
+          '() {' +
+          (handlers.get(deviceId) || [])
+            .map((body) => helpers.addPad('\n' + body, 2))
+            .join('\n') +
+          '\n}\n',
+      )
+      .join('\n');
+
+    const map =
+      'var __wbTimerHandlers = {\n' +
+      deviceIds
+        .map(
+          (deviceId) =>
+            '  ' + helpers.quote(deviceId) + ': __wbTimerFire_' + deviceId,
+        )
+        .join(',\n') +
+      '\n};\n';
+
+    const tick =
+      'defineRule("__wb_timers_tick", {\n' +
+      '  when: cron("@every 1s"),\n' +
+      '  then: function () {\n' +
+      '    __wbTimers.tick(__wbTimerHandlers);\n' +
+      '  }\n' +
+      '});';
+
+    return functions + '\n' + map + '\n' + tick;
+  }
+
+  function timerRuleCode(name, body) {
+    return (
+      'defineRule("_' +
+      name +
+      '",{\n' +
+      '  when: function () {\n' +
+      '    return timers.' +
+      name +
+      '.firing;\n' +
+      '  },\n' +
+      '  then: function () {' +
+      helpers.addPad('\n' + body, 2) +
+      '\n' +
+      '  }\n' +
+      '});'
+    );
+  }
+
+  helpers.addSection('prelude', 40, function () {
+    if (!moduleUsed) {
+      return '';
+    }
+    let code = 'var __wbTimers = require(' + helpers.quote(TIMER_MODULE) + ');';
+    if (devices.size) {
+      code +=
+        '\n\n__wbTimers.define({\n' +
+        [...devices.entries()]
+          .map(
+            ([deviceId, name]) =>
+              '  ' + helpers.quote(deviceId) + ': ' + helpers.quote(name),
+          )
+          .join(',\n') +
+        '\n});';
+    }
+    return code;
+  });
+
+  helpers.addSection('epilogue', 10, function () {
+    const parts = [];
+    const deviceIds = [...devices.keys()];
+    if (moduleUsed && deviceIds.length) {
+      parts.push(tickerCode(deviceIds));
+    }
+    for (const [name, body] of timers) {
+      parts.push(timerRuleCode(name, body));
+    }
+    return parts.join('\n');
+  });
+
+  helpers.registerButtonCallback('CREATE_TIMER', function (workspace) {
+    Blockly.Variables.createVariableButtonHandler(workspace, undefined, 'timer');
+  });
+
   function timerName(block) {
     const field = block.getField('TIMER');
     const model =
@@ -11,7 +116,22 @@ export function register({ generator, helpers }) {
   }
 
   function timerDeviceId(block) {
-    return helpers.timerDeviceId(timerName(block));
+    const name = timerName(block);
+    moduleUsed = true;
+    const deviceId = 'timer_' + (helpers.slugify(name) || helpers.hashId(name));
+    if (!devices.has(deviceId)) {
+      devices.set(deviceId, name);
+    }
+    return deviceId;
+  }
+
+  function addTimerHandler(deviceId, body) {
+    let list = handlers.get(deviceId);
+    if (!list) {
+      list = [];
+      handlers.set(deviceId, list);
+    }
+    list.push(body);
   }
 
   function periodArgument(block) {
@@ -55,7 +175,7 @@ export function register({ generator, helpers }) {
     }
 
     const timerName = 'timer_' + helpers.hashId(block.id);
-    helpers.addTimer(timerName, actionCode);
+    timers.set(timerName, actionCode);
 
     return 'startTimer("' + timerName + '", ' + periodValue + ');\n';
   };
@@ -79,12 +199,12 @@ export function register({ generator, helpers }) {
   };
 
   generator.forBlock['timer_duration'] = function (block) {
-    helpers.timerModule();
+    moduleUsed = true;
     return [unitsSeconds(block), generator.ORDER_ATOMIC];
   };
 
   generator.forBlock['timer_time'] = function (block) {
-    helpers.timerModule();
+    moduleUsed = true;
     const hours = block.getFieldValue('hours');
     const minutes = block.getFieldValue('minutes');
     return [
@@ -97,7 +217,7 @@ export function register({ generator, helpers }) {
     const deviceId = timerDeviceId(block);
     const body = generator.statementToCode(block, 'action');
     if (body.trim()) {
-      helpers.addTimerHandler(deviceId, body);
+      addTimerHandler(deviceId, body);
     }
     return '';
   };
