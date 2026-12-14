@@ -32,7 +32,7 @@ npm run build:wb     # production-сборка с base-href="/wb-blockly/" дл�
 
 ## Установка на контроллер Wiren Board
 
-Приложение встраивается в [homeui](https://github.com/wirenboard/homeui): статика кладётся в `/mnt/data/wb-blockly`, nginx раздаёт её по `/wb-blockly/`, а homeui показывает пункт меню. Наборы блоков и модули wb-rules в сборку редактора не входят: они лежат в отдельном репозитории наборов блоков и подключаются симлинками. Готовая сборка редактора уже лежит в репозитории (`dist/wb-blockly`), так что шаги ниже можно выполнять сразу после `git clone`; пересобирать нужно только после правок в исходниках (см. «Сборка»).
+Приложение встраивается в [homeui](https://github.com/wirenboard/homeui): статика кладётся в `/mnt/data/wb-blockly`, nginx раздаёт её по `/wb-blockly/`, а homeui показывает пункт меню. Наборы блоков и модули wb-rules в сборку редактора не входят: они лежат в отдельном репозитории [abutorin/wb_blockly_blocks](https://github.com/abutorin/wb_blockly_blocks) и подключаются симлинками. Готовая сборка редактора уже лежит в репозитории (`dist/wb-blockly`), так что шаги ниже можно выполнять сразу после `git clone`; пересобирать нужно только после правок в исходниках (см. «Сборка»).
 
 1. Скопируйте статику в `/mnt/data/wb-blockly` и создайте каталог для пользовательских блоков:
 
@@ -43,10 +43,10 @@ npm run build:wb     # production-сборка с base-href="/wb-blockly/" дл�
 
    Каталог `/mnt/data` переживает обновление прошивки; `/mnt/data/wb-blockly-custom` не затрагивается при обновлении редактора.
 
-2. Подключите наборы блоков и модули для сгенерированных правил. Репозиторий наборов кладётся в `/mnt/data/wb-blockly-blocks` один раз:
+2. Подключите наборы блоков и модули для сгенерированных правил — они лежат в отдельном репозитории [abutorin/wb_blockly_blocks](https://github.com/abutorin/wb_blockly_blocks). Клонируйте его в `/mnt/data/wb-blockly-blocks` один раз:
 
    ```bash
-   ssh root@wb-xxxxxx.local 'git clone <репозиторий-блоков> /mnt/data/wb-blockly-blocks'
+   ssh root@wb-xxxxxx.local 'git clone https://github.com/abutorin/wb_blockly_blocks.git /mnt/data/wb-blockly-blocks'
    ```
 
    Блоки монтируются в статику редактора (оттуда редактор качает их по HTTP как `assets/blocks/...`), модули — в каталог модулей wb-rules:
