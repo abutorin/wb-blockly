@@ -54,6 +54,19 @@ npm run build:wb     # production-сборка с base-href="/wb-blockly/" дл�
    ssh root@wb-xxxxxx.local 'ls -l /etc/wb-rules-modules/wb-blockly/'
    ```
 
+   Если `git` на контроллере нет, симлинки не нужны — скачайте файлы архивом напрямую в `/mnt/data/wb-blockly/assets` (блоки) и `/etc/wb-rules-modules` (модули):
+
+   ```bash
+   curl -fsSL https://github.com/abutorin/wb_blockly_blocks/archive/refs/heads/master.tar.gz \
+     | tar -xz --strip-components=2 -C /mnt/data/wb-blockly/assets \
+         wb_blockly_blocks-master/assets/blocks
+
+   mkdir -p /etc/wb-rules-modules
+   curl -fsSL https://github.com/abutorin/wb_blockly_blocks/archive/refs/heads/master.tar.gz \
+     | tar -xz --strip-components=3 -C /etc/wb-rules-modules \
+         wb_blockly_blocks-master/assets/modules
+   ```
+
    Без модулей не загрузятся файлы с именованными таймерами и составными событиями: в них первая строка `var __wbTimers = require("wb-blockly/timers");` или `var __wbEvents = require("wb-blockly/events");`, и `require` бросит исключение. Без наборов блоков редактор откроется без панели блоков и покажет предупреждение, что `manifest.json` недоступен.
 
 3. Положите конфиг nginx:
@@ -79,7 +92,7 @@ npm run build:wb     # production-сборка с base-href="/wb-blockly/" дл�
 
 Обновление:
 
-- **наборы блоков и модули** — `ssh root@wb-xxxxxx.local 'cd /mnt/data/wb-blockly-blocks && git pull'`. Пересборка и обновление статики редактора не нужны: редактор подхватит блоки после обновления страницы, wb-rules — при следующей загрузке правила, которое подключает модуль.
+- **наборы блоков и модули** — `ssh root@wb-xxxxxx.local 'cd /mnt/data/wb-blockly-blocks && git pull'` (если файлы ставились архивом — повторите команды скачивания из шага 2). Пересборка и обновление статики редактора не нужны: редактор подхватит блоки после обновления страницы, wb-rules — при следующей загрузке правила, которое подключает модуль.
 - **редактор** — повторите шаг 1, затем заново создайте симлинк на наборы из шага 2 (`ln -sfn ...`, сам репозиторий наборов не трогается), при необходимости шаги 3 и 5. Пункт меню и каталог `/mnt/data/wb-blockly-custom` не затрагиваются.
 
 Файл `dist/wb-blockly/.htaccess` нужен только для размещения на Apache, nginx его игнорирует.
