@@ -9,15 +9,6 @@
 - Node.js 22.22+ или 24+
 - npm 11+
 
-## Запуск
-
-```bash
-npm ci
-npm start
-```
-
-Dev-сервер: `http://localhost:4200/`. Маршруты: `/editor` (по умолчанию) и `/manual`.
-
 ## Сборка
 
 ```bash
