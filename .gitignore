@@ -1,7 +1,7 @@
 # See http://help.github.com/ignore-files/ for more about ignoring files.
 
 # Compiled output
-/dist
+# dist/ намеренно не игнорируется: в нём лежит готовая сборка для контроллера
 /tmp
 /out-tsc
 /bazel-out

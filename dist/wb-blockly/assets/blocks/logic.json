@@ -1,0 +1,78 @@
+{
+  "apiVersion": 1,
+  "blocks": [
+    {
+      "type": "logic_list_and",
+      "message0": "И %1 %2",
+      "args0": [
+        {
+          "type": "input_value",
+          "name": "item1",
+          "check": "Boolean"
+        },
+        {
+          "type": "input_value",
+          "name": "item2",
+          "check": "Boolean"
+        }
+      ],
+      "output": "Boolean",
+      "colour": 210,
+      "tooltip": "Логическое И",
+      "mutator": "extendable_items"
+    },
+    {
+      "type": "logic_list_or",
+      "message0": "ИЛИ %1 %2",
+      "args0": [
+        {
+          "type": "input_value",
+          "name": "item1",
+          "check": "Boolean"
+        },
+        {
+          "type": "input_value",
+          "name": "item2",
+          "check": "Boolean"
+        }
+      ],
+      "output": "Boolean",
+      "colour": 210,
+      "tooltip": "Логическое ИЛИ",
+      "mutator": "extendable_items"
+    },
+    {
+      "type": "logic_list_item",
+      "message0": "%1",
+      "args0": [
+        {
+          "type": "input_value",
+          "name": "condition",
+          "check": "Boolean"
+        }
+      ],
+      "previousStatement": "logic_list_item",
+      "nextStatement": "logic_list_item",
+      "colour": 210,
+      "tooltip": "Условие в списке И/ИЛИ"
+    }
+  ],
+  "toolbox": {
+    "category": "Логика",
+    "colour": "#5b80a5",
+    "contents": [
+      {
+        "kind": "block",
+        "type": "logic_list_and"
+      },
+      {
+        "kind": "block",
+        "type": "logic_list_or"
+      },
+      {
+        "kind": "block",
+        "type": "logic_list_item"
+      }
+    ]
+  }
+}

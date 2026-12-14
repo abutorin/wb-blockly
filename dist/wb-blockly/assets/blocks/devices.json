@@ -1,0 +1,273 @@
+{
+  "apiVersion": 1,
+  "blocks": [
+    {
+      "type": "devicecontrol",
+      "message0": "%1",
+      "args0": [
+        {
+          "type": "field_label_serializable",
+          "name": "control_value",
+          "text": ""
+        }
+      ],
+      "output": "deviceControl",
+      "colour": 45,
+      "tooltip": "Параметр (топик) устройства. В списке есть и псевдонимы из блоков «Псевдоним … для …»",
+      "extensions": [
+        "dynamic_control_menu_extension"
+      ]
+    },
+    {
+      "type": "action_turn_on",
+      "message0": "Включить %1",
+      "args0": [
+        {
+          "type": "input_value",
+          "name": "deviceControl",
+          "check": "deviceControl"
+        }
+      ],
+      "inputsInline": true,
+      "previousStatement": "action",
+      "nextStatement": "action",
+      "colour": 180,
+      "tooltip": "Включить параметр устройства (значение true)"
+    },
+    {
+      "type": "action_turn_off",
+      "message0": "Выключить %1",
+      "args0": [
+        {
+          "type": "input_value",
+          "name": "deviceControl",
+          "check": "deviceControl"
+        }
+      ],
+      "inputsInline": true,
+      "previousStatement": "action",
+      "nextStatement": "action",
+      "colour": 180,
+      "tooltip": "Выключить параметр устройства (значение false)"
+    },
+    {
+      "type": "action_toggle",
+      "message0": "Переключить %1",
+      "args0": [
+        {
+          "type": "input_value",
+          "name": "deviceControl",
+          "check": "deviceControl"
+        }
+      ],
+      "inputsInline": true,
+      "previousStatement": null,
+      "nextStatement": null,
+      "colour": 165,
+      "tooltip": "Переключить параметр на устройстве"
+    },
+    {
+      "type": "action_turn_on_period",
+      "message0": "Включить %1 на %2 %3 %4",
+      "args0": [
+        {
+          "type": "input_value",
+          "name": "deviceControl",
+          "check": "deviceControl"
+        },
+        {
+          "type": "input_dummy"
+        },
+        {
+          "type": "input_value",
+          "name": "period",
+          "check": "Number"
+        },
+        {
+          "type": "field_dropdown",
+          "name": "period_units",
+          "options": [
+            [
+              "мсек.",
+              "ms"
+            ],
+            [
+              "сек.",
+              "sec"
+            ],
+            [
+              "мин.",
+              "min"
+            ]
+          ]
+        }
+      ],
+      "inputsInline": true,
+      "previousStatement": "action",
+      "nextStatement": "action",
+      "colour": 180,
+      "tooltip": "Установить значение топика на указанный период времени"
+    },
+    {
+      "type": "devicecontrol_set",
+      "message0": "%1 установить %2",
+      "args0": [
+        {
+          "type": "input_value",
+          "name": "deviceControl",
+          "check": "deviceControl"
+        },
+        {
+          "type": "input_value",
+          "name": "value"
+        }
+      ],
+      "inputsInline": true,
+      "previousStatement": null,
+      "nextStatement": null,
+      "colour": 165,
+      "tooltip": "Установка значения параметра на устройстве"
+    },
+    {
+      "type": "devicecontrol_get",
+      "message0": "Значение %1",
+      "args0": [
+        {
+          "type": "input_value",
+          "name": "deviceControl",
+          "check": "deviceControl"
+        }
+      ],
+      "inputsInline": true,
+      "output": [
+        "Boolean",
+        "String",
+        "Number"
+      ],
+      "colour": 165,
+      "tooltip": "Получение значения параметра на устройстве"
+    },
+    {
+      "type": "topic_alias_define",
+      "message0": "Псевдоним %1 для %2",
+      "args0": [
+        {
+          "type": "field_variable",
+          "name": "TOPIC",
+          "variable": "псевдоним",
+          "variableTypes": [
+            "topic"
+          ],
+          "defaultType": "topic"
+        },
+        {
+          "type": "input_value",
+          "name": "topic",
+          "check": "deviceControl"
+        }
+      ],
+      "inputsInline": true,
+      "colour": 45,
+      "tooltip": "Задать топик для псевдонима. Подключите сюда блок топика — во всех блоках с этим псевдонимом подставится значение из словаря __wbAliases"
+    }
+  ],
+  "toolbox": {
+    "category": "Устройства",
+    "contents": [
+      {
+        "kind": "button",
+        "text": "Новый псевдоним",
+        "callbackkey": "CREATE_TOPIC"
+      },
+      {
+        "kind": "block",
+        "type": "topic_alias_define",
+        "inputs": {
+          "topic": {
+            "block": {
+              "type": "devicecontrol"
+            }
+          }
+        }
+      },
+      {
+        "kind": "block",
+        "type": "devicecontrol"
+      },
+      {
+        "kind": "block",
+        "type": "action_turn_on",
+        "inputs": {
+          "deviceControl": {
+            "block": {
+              "type": "devicecontrol"
+            }
+          }
+        }
+      },
+      {
+        "kind": "block",
+        "type": "action_turn_off",
+        "inputs": {
+          "deviceControl": {
+            "block": {
+              "type": "devicecontrol"
+            }
+          }
+        }
+      },
+      {
+        "kind": "block",
+        "type": "action_toggle",
+        "inputs": {
+          "deviceControl": {
+            "block": {
+              "type": "devicecontrol"
+            }
+          }
+        }
+      },
+      {
+        "kind": "block",
+        "type": "action_turn_on_period",
+        "inputs": {
+          "period": {
+            "block": {
+              "type": "math_number",
+              "fields": {
+                "NUM": 100
+              }
+            }
+          },
+          "deviceControl": {
+            "block": {
+              "type": "devicecontrol"
+            }
+          }
+        }
+      },
+      {
+        "kind": "block",
+        "type": "devicecontrol_set",
+        "inputs": {
+          "deviceControl": {
+            "block": {
+              "type": "devicecontrol"
+            }
+          }
+        }
+      },
+      {
+        "kind": "block",
+        "type": "devicecontrol_get",
+        "inputs": {
+          "deviceControl": {
+            "block": {
+              "type": "devicecontrol"
+            }
+          }
+        }
+      }
+    ]
+  }
+}

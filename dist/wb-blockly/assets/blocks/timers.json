@@ -1,0 +1,261 @@
+{
+  "apiVersion": 1,
+  "blocks": [
+    {
+      "type": "settimeout",
+      "message0": "Через %1 %2 %3 %4",
+      "args0": [
+        {
+          "type": "input_value",
+          "name": "period",
+          "check": "Number"
+        },
+        {
+          "type": "field_dropdown",
+          "name": "period_units",
+          "options": [
+            [
+              "мсек.",
+              "ms"
+            ],
+            [
+              "сек.",
+              "sec"
+            ],
+            [
+              "мин.",
+              "min"
+            ]
+          ]
+        },
+        {
+          "type": "input_dummy"
+        },
+        {
+          "type": "input_statement",
+          "name": "action",
+          "check": "action",
+          "align": "RIGHT"
+        }
+      ],
+      "inputsInline": true,
+      "previousStatement": "action",
+      "nextStatement": "action",
+      "colour": 230,
+      "tooltip": "Выполнить действие через указанный период. Таймер живёт в памяти контроллера и сбрасывается при перезапуске правил."
+    },
+    {
+      "type": "timer_start",
+      "message0": "Запустить таймер %1 %2",
+      "args0": [
+        {
+          "type": "field_variable",
+          "name": "TIMER",
+          "variable": "таймер",
+          "variableTypes": [
+            "timer"
+          ],
+          "defaultType": "timer"
+        },
+        {
+          "type": "input_value",
+          "name": "period",
+          "check": "Number"
+        }
+      ],
+      "inputsInline": true,
+      "previousStatement": "action",
+      "nextStatement": "action",
+      "colour": 230,
+      "tooltip": "Запустить или перезапустить таймер. Если длительность не указана — используется предыдущая заданная."
+    },
+    {
+      "type": "timer_fire",
+      "message0": "Когда таймер %1 сработал %2 %3",
+      "args0": [
+        {
+          "type": "field_variable",
+          "name": "TIMER",
+          "variable": "таймер",
+          "variableTypes": [
+            "timer"
+          ],
+          "defaultType": "timer"
+        },
+        {
+          "type": "input_dummy"
+        },
+        {
+          "type": "input_statement",
+          "name": "action",
+          "check": "action",
+          "align": "RIGHT"
+        }
+      ],
+      "colour": 230,
+      "tooltip": "Действия при срабатывании именованного таймера"
+    },
+    {
+      "type": "timer_stop",
+      "message0": "Остановить таймер %1",
+      "args0": [
+        {
+          "type": "field_variable",
+          "name": "TIMER",
+          "variable": "таймер",
+          "variableTypes": [
+            "timer"
+          ],
+          "defaultType": "timer"
+        }
+      ],
+      "previousStatement": "action",
+      "nextStatement": "action",
+      "colour": 230,
+      "tooltip": "Остановить таймер: действия не выполняются, длительность забывается"
+    },
+    {
+      "type": "timer_extend",
+      "message0": "Продлить таймер %1",
+      "args0": [
+        {
+          "type": "field_variable",
+          "name": "TIMER",
+          "variable": "таймер",
+          "variableTypes": [
+            "timer"
+          ],
+          "defaultType": "timer"
+        }
+      ],
+      "inputsInline": true,
+      "previousStatement": "action",
+      "nextStatement": "action",
+      "colour": 230,
+      "tooltip": "Перезапустить отсчёт с той длительности, что задана при запуске. Действия выполнятся заново через неё"
+    },
+    {
+      "type": "timer_duration",
+      "message0": "на %1 %2",
+      "args0": [
+        {
+          "type": "field_number",
+          "name": "value",
+          "value": 1,
+          "min": 0
+        },
+        {
+          "type": "field_dropdown",
+          "name": "units",
+          "options": [
+            [
+              "сек.",
+              "sec"
+            ],
+            [
+              "мин.",
+              "min"
+            ],
+            [
+              "час.",
+              "hour"
+            ]
+          ]
+        }
+      ],
+      "output": "Number",
+      "colour": 230,
+      "tooltip": "Длительность в секундах: число и единицы измерения"
+    },
+    {
+      "type": "timer_time",
+      "message0": "в %1 ч %2 мин",
+      "args0": [
+        {
+          "type": "field_number",
+          "name": "hours",
+          "value": 19,
+          "min": 0,
+          "max": 23
+        },
+        {
+          "type": "field_number",
+          "name": "minutes",
+          "value": 0,
+          "min": 0,
+          "max": 59
+        }
+      ],
+      "output": "Number",
+      "colour": 230,
+      "tooltip": "Секунды до указанного времени суток. Если оно уже прошло — до этого же времени завтра"
+    }
+  ],
+  "toolbox": {
+    "category": "Таймеры",
+    "contents": [
+      {
+        "kind": "button",
+        "text": "Новый таймер",
+        "callbackkey": "CREATE_TIMER"
+      },
+      {
+        "kind": "block",
+        "type": "settimeout",
+        "inputs": {
+          "period": {
+            "block": {
+              "type": "math_number",
+              "fields": {
+                "NUM": 100
+              }
+            }
+          }
+        }
+      },
+      {
+        "kind": "block",
+        "type": "timer_start",
+        "inputs": {
+          "period": {
+            "block": {
+              "type": "timer_duration",
+              "fields": {
+                "value": 60,
+                "units": "sec"
+              }
+            }
+          }
+        }
+      },
+      {
+        "kind": "block",
+        "type": "timer_extend"
+      },
+      {
+        "kind": "block",
+        "type": "timer_fire"
+      },
+      {
+        "kind": "block",
+        "type": "timer_stop"
+      },
+      {
+        "kind": "block",
+        "type": "timer_duration",
+        "fields": {
+          "value": 5,
+          "units": "min"
+        }
+      },
+      {
+        "kind": "block",
+        "type": "timer_time",
+        "fields": {
+          "hours": 7,
+          "minutes": 30
+        }
+      }
+    ]
+  }
+}
